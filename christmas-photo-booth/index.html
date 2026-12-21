@@ -13,35 +13,74 @@
 html,body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--paper) radial-gradient(rgba(110,80,40,.11) 1px,transparent 1.6px) 0 0/7px 7px;color:var(--ink);font:18px/1.55 "Iansui","Huninn","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
-.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 56px}
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
-h1{margin:0;font-size:clamp(40px,7vw,60px);line-height:1.05;font-weight:400;color:var(--red);display:inline-block}
-h1 svg{display:block;width:100%;height:14px;margin-top:2px}
+body.at-intro{overflow:hidden}
+
+/* ---------- entrance ---------- */
+.intro{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden;background:inherit}
+.intro-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+.intro-in.zoom{transition:transform .95s cubic-bezier(.55,0,.35,1)}
+.booth{display:block;height:min(66vh,560px);width:auto;max-width:92vw;cursor:pointer;overflow:visible}
+.booth .ink{stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.booth .thin{stroke-width:2.2}
+.booth text{font-family:"Iansui","Huninn",sans-serif}
+.bulb{fill:#ffd56b;stroke:var(--ink);stroke-width:2;animation:bulb 1.4s steps(1) infinite}
+.bulb:nth-child(4n+1),.bulb:nth-child(4n+2){animation-delay:.7s}
+.booth.go .bulb{animation-duration:.28s}
+@keyframes bulb{50%{fill:#fff7dc}}
+.sf{fill:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-12px)}to{transform:translateY(178px)}}
+#scr{transition:fill .4s}
+.booth.go #scr{fill:#2c5442}
+#coin{opacity:0;transform-box:fill-box;transform-origin:center}
+.booth.go #coin{animation:coin .8s ease-in forwards}
+@keyframes coin{0%{opacity:0;transform:scale(1.9)}30%{opacity:1;transform:scale(1)}55%{opacity:1;transform:translateY(0) scaleX(1)}90%{opacity:1;transform:translateY(38px) scaleX(.25)}100%{opacity:0;transform:translateY(40px) scaleX(.2)}}
+#bigBtn{transform-box:fill-box;transform-origin:center}
+.booth.go #bigBtn{animation:press .45s .55s}
+@keyframes press{45%{transform:scale(.86)}}
+.hint{margin:0;color:var(--muted);font-size:16px;text-align:center}
+#enterBtn{padding:6px 34px;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg) scale(1.04)}}
+.snowfx{position:absolute;inset:0;pointer-events:none}
+.sn{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.85;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translateY(106vh)}}
+.whiteout{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.whiteout.on{opacity:1}
+
+/* ---------- app ---------- */
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 56px}
+.top{margin-bottom:24px}
+h1{margin:0;font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:400;color:var(--red);display:inline-block}
+h1 svg{display:block;width:100%;height:12px;margin-top:2px}
 .sub{margin:8px 0 0;color:var(--muted)}
-.tabs{display:flex;gap:10px;flex-wrap:wrap}
-.tab{font:inherit;font-size:19px;min-height:48px;padding:6px 18px;border:2.5px solid var(--ink);border-radius:var(--wob);background:transparent;color:var(--ink);cursor:pointer}
-.tab[aria-current=step]{background:var(--green);color:#fff}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:36px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:var(--wob);padding:28px 22px 22px;transform:rotate(-.4deg)}
 .card::before{content:"";position:absolute;top:-15px;left:50%;width:130px;height:30px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(45deg,rgba(200,16,46,.5) 0 9px,rgba(255,255,255,.65) 9px 18px);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 h2{font-weight:400;font-size:21px;margin:20px 0 8px;color:var(--green)}
 .card>h2:first-child{margin-top:0}
-.polaroid{position:relative;background:#fff;padding:14px 14px 58px;box-shadow:0 6px 18px rgba(60,40,20,.25);transform:rotate(1deg);max-width:470px;margin:8px auto 0}
-.polaroid::before,.polaroid::after{content:"";position:absolute;top:-12px;width:86px;height:26px;background:rgba(46,128,73,.55);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.polaroid::before{left:-22px;transform:rotate(-38deg)}.polaroid::after{right:-22px;transform:rotate(38deg)}
-.pcap{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font-size:23px}
-.stage{position:relative;aspect-ratio:3/4;overflow:hidden;background:#dccfb8}
+
+/* the camera sits in the booth's screen */
+.screen{position:relative;background:#b3202f;border:3px solid var(--ink);border-radius:var(--wob);padding:34px 18px 58px;max-width:480px;margin:0 auto;box-shadow:0 8px 20px rgba(60,40,20,.25)}
+.lights{position:absolute;top:11px;left:22px;right:22px;display:flex;justify-content:space-between}
+.lights i{width:13px;height:13px;border-radius:50%;background:#ffd56b;border:2px solid var(--ink);animation:lamp 1.4s steps(1) infinite}
+.lights i:nth-child(even){animation-delay:.7s}
+@keyframes lamp{50%{background:#fff7dc}}
+.pcap{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font-size:23px;color:#fffaf1}
+.stage{position:relative;aspect-ratio:3/4;overflow:hidden;background:#1d2b24;border:3px solid var(--ink);border-radius:8px}
 video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .tint,.vig,.fx{position:absolute;inset:0;pointer-events:none;display:none}
 .fx{width:100%;height:100%}
 .stage.live .tint,.stage.live .vig,.stage.live .fx{display:block}
 .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-.msg .err{color:var(--red);font-size:16px;margin:0;background:var(--card);padding:0 6px}
+.msg .err{color:#fff;font-size:16px;margin:0}
 .msg .err:empty{display:none}
 .count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.55)}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.thumbs{display:flex;gap:14px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.shootgrid{grid-template-areas:"cam ctl" "cam act" "thm act";grid-template-rows:auto auto 1fr;row-gap:22px}
+.g-cam{grid-area:cam}.g-thm{grid-area:thm}.g-ctl{grid-area:ctl}.g-act{grid-area:act}
+.g-act .row:first-child{margin-top:0}
+@media(max-width:860px){.shootgrid{grid-template-areas:"cam" "act" "thm" "ctl";grid-template-rows:none;row-gap:18px}.screen{max-width:calc(40vh*.75 + 48px);padding:28px 14px 46px}.pcap{font-size:20px;bottom:8px}.lights{top:8px;left:14px;right:14px}.lights i{width:11px;height:11px}.top{margin-bottom:16px}}
+.thumbs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 .th{width:72px;aspect-ratio:3/4;background:#fffaf1 center/cover no-repeat;border:2px dashed var(--muted);border-radius:6px;font:inherit;font-size:22px;color:var(--muted);cursor:pointer;padding:0}
 .th.on{border:2.5px solid var(--ink);color:transparent;box-shadow:0 3px 8px rgba(60,40,20,.2)}
 .th:nth-child(odd){transform:rotate(-2deg)}.th:nth-child(even){transform:rotate(2deg)}
@@ -49,114 +88,134 @@ video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block
 .btn:active:not(:disabled){transform:translateY(2px)}
 .btn.red{background:var(--red);color:#fff}
 .btn.green{background:var(--green);color:#fff}
-.btn.big{width:100%;font-size:23px;min-height:60px}
+.btn.big{font-size:23px;min-height:60px}
+.row .btn.big{width:100%}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px dashed var(--red);outline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips.mt{margin-top:8px}
 .chip{font:inherit;font-size:17px;min-height:44px;padding:4px 14px;border:2px solid var(--ink);border-radius:var(--wob);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .chip[aria-pressed=true]{background:var(--red);color:#fff}
 .chip .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:linear-gradient(135deg,#f2c6a0 0 42%,#c8102e 42% 70%,#1b5e20 70%);flex:none}
 .chip svg{flex:none}
-.mine{display:inline-flex}
-.mine .chip:first-child{border-radius:255px 0 0 255px/18px 0 0 225px;border-right-width:1px}
-.mine .del{border-radius:0 18px 225px 0/0 225px 18px 0;padding:4px 12px}
-.sws{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.sw{width:44px;height:44px;border-radius:52% 48% 55% 45%/48% 55% 45% 52%;border:2.5px solid var(--ink);cursor:pointer;padding:0}
-.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--red)}
-input[type=color]{width:44px;height:44px;border:2.5px dashed var(--ink);border-radius:50%;padding:2px;background:#fff;cursor:pointer}
-.txt{font:inherit;font-size:19px;width:100%;min-height:48px;padding:6px 14px;border:2.5px solid var(--ink);border-radius:var(--wob);background:#fff;color:var(--ink)}
-.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;margin:6px 18px 0 0}
-.check input{width:22px;height:22px;accent-color:var(--red)}
 .note{margin:8px 0 0;font-size:16px;color:var(--muted)}
 .note:empty{display:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.preview{position:sticky;top:14px}
-@media(max-width:860px){.preview{top:0;z-index:5;background:var(--paper);padding:8px 0 10px;margin:0 -16px;box-shadow:0 6px 10px -8px rgba(60,40,20,.5)}.preview #out{max-height:42vh;transform:none}}
-#out{display:block;max-width:100%;max-height:84vh;width:auto;height:auto;margin:0 auto;box-shadow:0 8px 22px rgba(60,40,20,.3);transform:rotate(-.6deg)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--wob);opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+
+/* the finished card comes out of the print slot */
+.printer{position:sticky;top:14px;max-width:470px;margin:0 auto;width:100%}
+.slot{position:relative;z-index:2;height:24px;margin:0 -8px;border-radius:12px;background:var(--ink);box-shadow:inset 0 4px 6px rgba(0,0,0,.55)}
+.paper{overflow:hidden;margin-top:-12px;padding:0 12px 20px}
+#out{display:block;width:100%;height:auto;margin:0 auto;box-shadow:0 8px 18px rgba(60,40,20,.3)}
+.paper.printing #out{animation:print 2.4s cubic-bezier(.3,.7,.4,1) both}
+@keyframes print{from{transform:translateY(-101%)}to{transform:translateY(0)}}
+@media(max-width:860px){.printer{top:0;z-index:5;max-width:none;margin:0 -16px;width:auto;padding:8px 16px 0;background:var(--paper);box-shadow:0 6px 10px -8px rgba(60,40,20,.5)}.slot{max-width:calc(42vh*2/3 + 40px);margin:0 auto}.paper #out{width:auto;max-height:42vh}}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fr{font:inherit;font-size:16px;background:transparent;border:2px solid transparent;border-radius:var(--wob);padding:8px 6px 4px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.fr canvas{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 3px 8px rgba(60,40,20,.28)}
+.fr[aria-pressed=true]{background:#fff;border-color:var(--red)}
+.fr[aria-pressed=true] span{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--wob);opacity:0;transition:opacity .3s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
-.busy .ctlbox,.busy .thumbs,.busy .tabs{pointer-events:none;opacity:.55}
+.busy .ctlbox,.busy .thumbs{pointer-events:none;opacity:.55}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>聖誕拍貼機<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C40 2 70 13 110 7S190 3 230 8 280 11 297 5" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linecap="round"/></svg></h1>
-      <p class="sub">拍 4 張照片，套上聖誕濾鏡，再做一個你自己的外框。</p>
-    </div>
-    <nav class="tabs" aria-label="步驟"><button class="tab" type="button" data-step="shoot" aria-current="step">① 拍照</button><button class="tab" type="button" data-step="frame" aria-current="false">② 做外框</button></nav>
+<body class="at-intro">
+<section class="intro" id="intro" aria-label="入口">
+  <div class="snowfx" id="introSnow" aria-hidden="true"></div>
+  <div class="intro-in" id="introIn">
+    <svg class="booth" id="boothSvg" viewBox="0 0 360 600" aria-hidden="true">
+      <defs><clipPath id="scrClip"><rect x="78" y="148" width="204" height="164" rx="6"/></clipPath></defs>
+      <ellipse cx="180" cy="584" rx="150" ry="10" fill="rgba(60,40,20,.18)"/>
+      <path d="M66 556l2 22h26l1-22zM266 556l1 22h26l2-22z" fill="#3b2f25"/>
+      <path class="ink" d="M46 114Q180 107 316 114L321 558Q182 565 41 558Z" fill="#b3202f"/>
+      <path d="M292 117L316 114L321 558L296 560Z" fill="rgba(0,0,0,.16)"/>
+      <path d="M50 126Q92 148 134 128Q178 150 222 128Q264 148 312 126" fill="none" stroke="#2e8049" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="92" cy="138" r="6" fill="#ffd56b" class="ink thin"/><circle cx="178" cy="140" r="6" fill="#fffaf1" class="ink thin"/><circle cx="264" cy="138" r="6" fill="#ffd56b" class="ink thin"/>
+      <path class="ink" d="M68 141Q180 135 292 141L294 320Q180 326 66 320Z" fill="#fffaf1"/>
+      <rect id="scr" x="78" y="148" width="204" height="164" rx="6" fill="#1d2b24"/>
+      <g clip-path="url(#scrClip)"><g id="scrSnow"></g>
+        <text id="scr1" x="180" y="222" text-anchor="middle" font-size="31" fill="#fffaf1">歡迎光臨</text>
+        <text id="scr2" x="180" y="262" text-anchor="middle" font-size="17" fill="#ffd56b">投幣就能開始拍照</text>
+      </g>
+      <path class="ink" d="M92 353Q124 350 156 353L157 404Q124 407 91 404Z" fill="#fffaf1"/>
+      <rect x="118" y="362" width="12" height="32" rx="3" fill="#3b2f25"/>
+      <text x="124" y="432" text-anchor="middle" font-size="18" fill="#fffaf1">投幣</text>
+      <g id="coin"><circle cx="124" cy="338" r="14" fill="#f0c24a" stroke="#3b2f25" stroke-width="2.5"/><circle cx="124" cy="338" r="8" fill="none" stroke="#b88a1c" stroke-width="2"/></g>
+      <g id="bigBtn"><circle class="ink" cx="236" cy="378" r="31" fill="#ffd56b"/><circle cx="236" cy="374" r="21" fill="#f0b83a"/></g>
+      <text x="236" y="432" text-anchor="middle" font-size="18" fill="#fffaf1">開始</text>
+      <g transform="rotate(-3 180 505)"><path class="ink thin" d="M134 466L226 466L225 544L135 545Z" fill="#1f4b3a"/>
+        <rect x="142" y="474" width="35" height="29" fill="#f2c9b0"/><rect x="183" y="474" width="35" height="29" fill="#cfe3d6"/><rect x="142" y="507" width="35" height="29" fill="#cfe3d6"/><rect x="183" y="507" width="35" height="29" fill="#f2c9b0"/>
+        <circle cx="159" cy="490" r="6" fill="#c8102e"/><circle cx="200" cy="490" r="6" fill="#7a4b2a"/><circle cx="159" cy="523" r="6" fill="#7a4b2a"/><circle cx="200" cy="523" r="6" fill="#c8102e"/></g>
+      <rect x="104" y="458" width="152" height="15" rx="7.5" fill="#3b2f25"/>
+      <path class="ink" d="M28 34Q180 24 334 33L338 104Q180 111 24 103Z" fill="#fffaf1"/>
+      <text x="181" y="85" text-anchor="middle" font-size="42" fill="#c8102e">聖誕拍貼機</text>
+      <g id="bulbs"></g>
+      <g transform="translate(306 30) rotate(14)"><path class="ink thin" d="M0 0q12-14 28-6q-7 5-3 13q-14 3-25-7z" fill="#2e8049"/><path class="ink thin" d="M0 0q-6-17 6-28q2 8 10 8q-2 13-16 20z" fill="#2e8049"/><circle class="ink thin" cx="2" cy="3" r="5" fill="#c8102e"/><circle class="ink thin" cx="-7" cy="7" r="4.5" fill="#c8102e"/></g>
+    </svg>
+    <button class="btn red big" type="button" id="enterBtn">投幣，進去拍照</button>
+    <p class="hint">免費・拍 4 張・存到手機或電腦</p>
+  </div>
+</section>
+<div class="whiteout" id="whiteout"></div>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <h1>聖誕拍貼機<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C40 2 70 13 110 7S190 3 230 8 280 11 297 5" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linecap="round"/></svg></h1>
+    <p class="sub" id="stepTxt"></p>
   </header>
 
-  <section id="shoot" class="grid">
-    <div>
-      <div class="polaroid">
+  <section id="shoot" class="grid shootgrid">
+    <div class="g-cam">
+      <div class="screen">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="stage" id="stage">
           <video id="v" playsinline muted></video>
           <div class="tint" id="tint"></div><div class="vig" id="vig"></div><canvas class="fx" id="fx"></canvas>
           <div class="msg" id="msg">
             <button class="btn red" type="button" id="camBtn">開啟鏡頭</button>
             <button class="btn" type="button" id="upBtn2">上傳照片</button>
-            <p class="err" id="err"></p>
+            <p class="err" id="err" role="alert"></p>
           </div>
           <div class="count" id="count"></div>
           <div class="flash" id="flash"></div>
         </div>
         <p class="pcap" id="polCap">看這裡！</p>
       </div>
-      <div class="thumbs" id="thumbs">
-        <button class="th" type="button">1</button><button class="th" type="button">2</button><button class="th" type="button">3</button><button class="th" type="button">4</button>
-      </div>
     </div>
-    <div class="card ctlbox">
+    <div class="thumbs g-thm" id="thumbs">
+      <button class="th" type="button">1</button><button class="th" type="button">2</button><button class="th" type="button">3</button><button class="th" type="button">4</button>
+    </div>
+    <div class="card ctlbox g-ctl">
       <h2>濾鏡</h2>
       <div class="chips fchips" role="group" aria-label="濾鏡"></div>
       <h2>裝飾</h2>
       <div class="chips" id="extras" role="group" aria-label="裝飾"></div>
       <p class="note" id="fxnote" aria-live="polite"></p>
+    </div>
+    <div class="ctlbox g-act">
       <div class="row"><button class="btn red big" type="button" id="shootBtn" disabled>先開啟鏡頭</button></div>
-      <p class="note">每張倒數 3 秒，連拍 4 張。拍完點下面的縮圖，可以單張重拍。</p>
-      <div class="row"><button class="btn" type="button" id="upBtn">上傳照片</button><button class="btn green" type="button" id="nextBtn">下一步：做外框 →</button></div>
+      <p class="note">每張倒數 3 秒。拍完點縮圖可以單張重拍。</p>
+      <div class="row"><button class="btn" type="button" id="upBtn">改用上傳照片</button><button class="btn green" type="button" id="nextBtn" hidden>完成，選外框 →</button></div>
     </div>
   </section>
 
   <section id="frame" class="grid" hidden>
-    <div class="preview"><canvas id="out" width="1200" height="1800" aria-label="拍貼預覽"></canvas></div>
+    <div class="printer">
+      <div class="slot" aria-hidden="true"></div>
+      <div class="paper" id="paper"><canvas id="out" width="1200" height="1800" aria-label="你的拍貼"></canvas></div>
+    </div>
     <div class="card">
-      <h2>款式</h2>
-      <div class="chips" id="presets"></div>
-      <h2>我的外框</h2>
-      <div class="chips" id="mine"></div>
-      <h2>筆觸</h2>
-      <div class="chips" id="strokeChips"></div>
-      <h2>底色</h2>
-      <div class="sws" id="bgSw"></div>
-      <h2>背景圖片</h2>
-      <div class="chips"><button class="btn" type="button" id="bgUp">上傳圖片</button><button class="btn" type="button" id="bgDel" hidden>移除圖片</button></div>
-      <h2>圖案</h2>
-      <div class="chips" id="patChips"></div>
-      <div class="chips mt" id="areaChips"></div>
-      <h2>分隔線</h2>
-      <div class="chips" id="divChips"></div>
-      <h2>裝飾顏色</h2>
-      <div class="sws" id="acSw"></div>
-      <h2>文字</h2>
-      <input class="txt" id="capText" maxlength="24" value="Merry Christmas" aria-label="外框上的文字">
-      <div class="chips mt" id="tsChips"></div>
-      <div class="chips mt" id="fontChips"></div>
-      <label class="check"><input type="checkbox" id="dateChk" checked> 加上日期</label><label class="check"><input type="checkbox" id="borderChk"> 照片白邊</label>
-      <h2>照片濾鏡</h2>
-      <div class="chips fchips" role="group" aria-label="照片濾鏡"></div>
+      <h2>選一個外框</h2>
+      <div class="frames" id="frames"></div>
       <div class="row"><button class="btn red big" type="button" id="saveBtn">存照片</button></div>
-      <div class="row"><button class="btn" type="button" id="saveMine">存成我的外框</button><button class="btn" type="button" id="dlBlank">下載空白外框</button><button class="btn" type="button" id="backBtn">← 回去拍照</button></div>
+      <p class="note">電腦會存到「下載」資料夾；手機會跳出分享選單，選「儲存影像」就會存進相簿。</p>
+      <div class="row"><button class="btn" type="button" id="backBtn">← 再拍一次</button></div>
     </div>
   </section>
 </div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <input type="file" id="file1" accept="image/*" hidden>
-<input type="file" id="bgFile" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -166,16 +225,45 @@ const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>{const x=Math.sin(n*9301+49297)*233280;return x-Math.floor(x)};
 const jit=(s,a)=>(rnd(s)-.5)*2*a;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SW=600,SH=800,ASP=SW/SH;                       /* one photo, 3:4 */
 const W=1200,H=1800,M=64,T=78,G=36,CW=518,CH=690,BOT=T+2*CH+G; /* the card, 4x6 */
 const CELLS=[[M,T],[M+CW+G,T],[M,T+CH+G],[M+CW+G,T+CH+G]];
 const INK="#3b2f25";
-let shots=[],decos=[],cache=[],dirty=true,stream=null,busy=false,step="shoot",uploadSlot=null;
+let shots=[],decos=[],cache=[],dirty=true,stream=null,busy=false,step="intro",uploadSlot=null,printed=false;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2800)}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function note(t){$("fxnote").textContent=t}
+
+/* ---------- entrance: a coin goes in, the lights race, and we zoom into the screen ---------- */
+{
+  let s="";for(let i=0;i<9;i++){const x=(44+i*34.25).toFixed(1);s+=`<circle class="bulb" cx="${x}" cy="31" r="6.5"/><circle class="bulb" cx="${x}" cy="105" r="6.5"/>`}
+  $("bulbs").innerHTML=s;
+  s="";for(let i=0;i<12;i++)s+=`<circle class="sf" cx="${(84+rnd(i*7+1)*192).toFixed(1)}" cy="150" r="${(1.6+rnd(i*3)*2).toFixed(1)}" style="animation-duration:${(3+rnd(i*5)*3).toFixed(2)}s;animation-delay:-${(rnd(i*11)*6).toFixed(2)}s"/>`;
+  $("scrSnow").innerHTML=s;
+  s="";for(let i=0;i<24;i++){const z=(4+rnd(i*5+2)*7).toFixed(1);s+=`<i class="sn" style="left:${(rnd(i*3+1)*100).toFixed(1)}%;width:${z}px;height:${z}px;animation-duration:${(7+rnd(i*7)*8).toFixed(1)}s;animation-delay:-${(rnd(i*11)*15).toFixed(1)}s"></i>`}
+  $("introSnow").innerHTML=s;
+}
+let entering=false;
+function enter(){
+  if(entering)return;entering=true;
+  startCam();                                       /* ask for the camera now, while this click still counts */
+  const finish=()=>{document.body.classList.remove("at-intro");$("intro").hidden=true;$("app").hidden=false;show("shoot")};
+  if(rm){finish();return}
+  $("boothSvg").classList.add("go");$("enterBtn").disabled=true;
+  setTimeout(()=>{$("scr1").textContent="準備好了嗎？";$("scr2").textContent="看鏡頭喔！"},700);
+  setTimeout(()=>{
+    const inner=$("introIn"),r=$("scr").getBoundingClientRect(),b=inner.getBoundingClientRect();
+    const cx=r.left+r.width/2,cy=r.top+r.height/2,s=Math.max(innerWidth/r.width,innerHeight/r.height)*1.1;
+    inner.style.transformOrigin=`${cx-b.left}px ${cy-b.top}px`;
+    inner.classList.add("zoom");
+    inner.style.transform=`translate(${innerWidth/2-cx}px,${innerHeight/2-cy}px) scale(${s})`;
+  },1300);
+  setTimeout(()=>$("whiteout").classList.add("on"),1950);
+  setTimeout(()=>{finish();requestAnimationFrame(()=>requestAnimationFrame(()=>$("whiteout").classList.remove("on")))},2250);
+}
+$("enterBtn").onclick=enter;
+$("boothSvg").addEventListener("click",enter);
 
 /* ---------- filters: the same look live (CSS) and on the photos (pixels) ---------- */
 const FILTERS=[
@@ -360,7 +448,7 @@ function loop(now){
   decoLayer(fctx,{x:0,y:0,w:fxc.width,h:fxc.height},{snow:opt.snow?snow:null,lights:opt.lights?ph:null,sparkle:opt.sparkle?ph:null,hat:opt.hat,faces:opt.hat?faces:[]},false);
 }
 function startLoop(){layout();if(opt.hat)loadDet().catch(()=>{});if(!loopOn){loopOn=true;t0=0;requestAnimationFrame(loop)}}
-if(window.ResizeObserver){const stageRO=new ResizeObserver(()=>{if(stream)layout()});stageRO.observe(stage)}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(stream)layout()}).observe(stage);
 const grab=()=>{const ph=rm?0:performance.now()/1000;return{snow:opt.snow?snow.map(p=>({x:p.x,y:p.y,r:p.r,o:p.o,k:p.k,p:p.p})):null,lights:opt.lights?ph:null,sparkle:opt.sparkle?ph:null,hat:opt.hat,faces:opt.hat?faces.map(f=>({...f})):[]}};
 const stillDeco=i=>({snow:opt.snow?stillSnow(i+1):null,lights:opt.lights?i*1.3:null,sparkle:opt.sparkle?i*.9+.4:null,hat:opt.hat,faces:[]});
 function snap(src,mirror){
@@ -370,18 +458,22 @@ function snap(src,mirror){
   const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,r=Math.max(SW/sw,SH/sh);
   x.drawImage(src,(SW-sw*r)/2,(SH-sh*r)/2,sw*r,sh*r);return c;
 }
-$("camBtn").onclick=async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("err").textContent="這個瀏覽器不能開鏡頭，請改用上傳照片。";return}
+async function startCam(){
+  if(stream)return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("err").textContent="這個瀏覽器不能開鏡頭，請改用上傳照片。";return false}
+  $("err").textContent="";
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false})}
-  catch(e){$("err").textContent="打不開鏡頭。請允許瀏覽器使用鏡頭，或改用上傳照片。";return}
+  catch(e){$("err").textContent="打不開鏡頭。請允許瀏覽器使用鏡頭，或改用上傳照片。";return false}
   v.srcObject=stream;await v.play().catch(()=>{});
-  $("msg").hidden=true;stage.classList.add("live");applyLive();startLoop();updateShootUI();thumbs();
-};
+  $("msg").hidden=true;stage.classList.add("live");applyLive();if(step==="shoot")startLoop();thumbs();
+  return true;
+}
+$("camBtn").onclick=startCam;
 
 /* ---------- shooting, retakes and uploads ---------- */
 async function countdown(label){const c=$("count");$("polCap").textContent=label;c.style.display="flex";for(let n=3;n>0;n--){c.textContent=n;await wait(1000)}c.style.display="none"}
 async function flash(){const f=$("flash");f.style.transition="none";f.style.opacity=".9";await wait(70);f.style.transition="opacity .4s";f.style.opacity="0"}
-function take(i){shots[i]=snap(v,true);decos[i]=grab();dirty=true;thumbs()}
+function take(i){shots[i]=snap(v,true);decos[i]=grab();dirty=true;printed=false;thumbs()}
 function setBusy(b){busy=b;document.body.classList.toggle("busy",b);updateShootUI()}
 async function shootAll(){
   if(busy||!stream)return;setBusy(true);
@@ -393,7 +485,11 @@ async function shootOne(i){
   await countdown(`重拍第 ${i+1} 張`);take(i);await flash();
   setBusy(false);$("polCap").textContent="重拍好了！";
 }
-function updateShootUI(){const b=$("shootBtn");b.disabled=!stream||busy;b.textContent=stream?(shots.some(Boolean)?"全部重拍（連拍 4 張）":"開始拍照（連拍 4 張）"):"先開啟鏡頭"}
+const allShot=()=>[0,1,2,3].every(i=>shots[i]);
+function updateShootUI(){
+  const b=$("shootBtn");b.disabled=!stream||busy;b.textContent=stream?(shots.some(Boolean)?"全部重拍（連拍 4 張）":"開始拍照（連拍 4 張）"):"先開啟鏡頭";
+  $("nextBtn").hidden=!allShot()||busy;
+}
 function thumbs(){
   document.querySelectorAll(".th").forEach((b,i)=>{
     let u="";
@@ -417,20 +513,20 @@ $("file").onchange=async e=>{
   let ims;try{ims=await Promise.all(fs.map(loadImg))}catch(er){toast("有照片打不開，換一張試試看");return}
   ims.forEach((im,i)=>shots[i]=snap(im,false));
   await decorate(ims.map((_,i)=>i));
-  for(let k=fs.length;k<4;k++)if(!shots[k]){shots[k]=shots[k%fs.length];decos[k]=decos[k%fs.length]}
-  dirty=true;thumbs();show("frame");
+  for(let k=fs.length;k<4;k++){shots[k]=shots[k%fs.length];decos[k]=decos[k%fs.length]}
+  dirty=true;printed=false;thumbs();show("frame");
 };
 $("file1").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f||uploadSlot==null)return;
   let im;try{im=await loadImg(f)}catch(er){toast("這張照片打不開，換一張試試看");return}
-  shots[uploadSlot]=snap(im,false);await decorate([uploadSlot]);dirty=true;thumbs();requestRender();
+  shots[uploadSlot]=snap(im,false);await decorate([uploadSlot]);dirty=true;printed=false;thumbs();
 };
 $("upBtn").onclick=$("upBtn2").onclick=()=>$("file").click();
 $("shootBtn").onclick=shootAll;
 $("nextBtn").onclick=()=>show("frame");
 $("backBtn").onclick=()=>show("shoot");
 
-/* ---------- frame maker ---------- */
+/* ---------- frames: ready-made, hand-drawn designs ---------- */
 const PRESETS=[
   {id:"pine",name:"雪花松綠",bg:"#1f4b3a",pattern:"snow",area:"bottom",divider:"snowchain",accent:"#f1ece2",tstyle:"pill",border:false},
   {id:"film",name:"黑色底片",bg:"#1c1c1c",pattern:"none",area:"all",divider:"film",accent:"#efe9dc",tstyle:"pill",border:false},
@@ -438,15 +534,12 @@ const PRESETS=[
   {id:"night",name:"金色星夜",bg:"#14213d",pattern:"stars",area:"all",divider:"gold",accent:"#d4af37",tstyle:"plain",border:false},
   {id:"cane",name:"拐杖糖",bg:"#f4efe6",pattern:"cane",area:"all",divider:"none",accent:"#c8102e",tstyle:"pill",border:true}
 ];
-const BASE={text:"Merry Christmas",date:true,hand:true,font:"hand",img:null};
-const strip=p=>{const{name,...rest}=p;return rest};
-let F={...BASE,...strip(PRESETS[0]),...load("xmasFrame",{})};
-let bgImg=null;
-let mine=load("xmasMyFrames",[]);
-function persist(){if(!store("xmasFrame",F)&&F.img){const{img,...rest}=F;store("xmasFrame",rest)}}
+const BASE={text:"Merry Christmas",date:true,hand:true};
+const frameOf=p=>({...BASE,...p});
+let F=frameOf(PRESETS.find(p=>p.id===load("xmasFrameId","pine"))||PRESETS[0]);
 const lum=hex=>{const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b};
 const inkOn=hex=>lum(hex)>.5?INK:"#fffaf1";
-const second=F2=>{const n=parseInt(F2.accent.slice(1),16),r=n>>16&255,g=n>>8&255;return r>150&&g<110?"#f1ece2":"#c8102e"};
+const second=f=>{const n=parseInt(f.accent.slice(1),16),r=n>>16&255,g=n>>8&255;return r>150&&g<110?"#f1ece2":"#c8102e"};
 function today(){const d=new Date();return d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")}
 
 /* hand-drawn helpers: lines wobble a little, shapes are never quite round */
@@ -495,10 +588,9 @@ function grain(){
 function drawPattern(c){
   if(F.pattern==="none")return;
   const a=F.accent,hand=F.hand,y0=F.area==="bottom"?BOT+40:0,hh=H-y0,few=F.area==="bottom";
+  const capZone=(x,y)=>y>BOT+60&&Math.abs(x-W/2)<330;
   c.save();c.beginPath();c.rect(0,y0,W,hh);c.clip();
-  const capZone=(x,y)=>y>BOT+60&&Math.abs(x-W/2)<330&&(F.text||F.date);
   if(F.pattern==="snow"){for(let i=0;i<(few?24:80);i++){const x=rnd(i*3+1)*W,y=y0+rnd(i*7+2)*hh,r=14+rnd(i*11+5)*20;if(capZone(x,y))continue;if(i%4===3){c.fillStyle=second(F);blob(c,x,y,7,i,hand);c.fill()}else flakeShape(c,x,y,r,a,i,hand)}}
-  else if(F.pattern==="dots"){c.fillStyle=a;c.globalAlpha=.6;let k=0;for(let y=y0+30,row=0;y<H+20;y+=56,row++)for(let x=(row%2?28:0)+20;x<W+20;x+=56){blob(c,x,y,8,k++,hand);c.fill()}}
   else if(F.pattern==="stars"){c.fillStyle=a;for(let i=0;i<(few?22:70);i++){const x=rnd(i*5+3)*W,y=y0+rnd(i*9+4)*hh;if(capZone(x,y))continue;if(i%3){star5(c,x,y,9+rnd(i*13)*13,i,hand);c.fill()}else{c.globalAlpha=.7;blob(c,x,y,3.5,i,hand);c.fill();c.globalAlpha=1}}}
   else if(F.pattern==="plaid"){for(let x=40,i=0;x<W+100;x+=210,i++){band(c,x,y0,x,H,90,"#000",i,hand,.16);band(c,x,y0,x,H,6,a,i+20,hand,.55)}for(let y=y0+40,i=0;y<H+100;y+=210,i++){band(c,0,y,W,y,90,"#000",i+40,hand,.16);band(c,0,y,W,y,6,a,i+60,hand,.55)}}
   else if(F.pattern==="cane"){c.translate(W/2,y0+hh/2);c.rotate(-Math.PI/4);const R=Math.hypot(W,hh);for(let x=-R,i=0;x<R;x+=120,i++)band(c,x,-R,x,R,46,a,i,hand,.9)}
@@ -509,7 +601,7 @@ function drawDividers(c){
   const midY=T+CH+G/2,midX=M+CW+G/2;
   c.save();
   if(d==="gold"){
-    CELLS.forEach(([x,y],i)=>hand?sketchRect(c,x-14,y-14,CW+28,CH+28,i*31+7,3,a):(c.strokeStyle=a,c.lineWidth=3,c.strokeRect(x-14,y-14,CW+28,CH+28)));
+    CELLS.forEach(([x,y],i)=>sketchRect(c,x-14,y-14,CW+28,CH+28,i*31+7,3,a));
     c.fillStyle=a;[[M-14,T-14],[W-M+14,T-14],[M-14,BOT+14],[W-M+14,BOT+14],[midX,midY]].forEach(([x,y])=>sparkle4(c,x,y,18));
     c.restore();return;
   }
@@ -527,53 +619,51 @@ function drawDividers(c){
 }
 function placeholder(c,x,y,i){
   c.fillStyle="#efe8db";c.fillRect(x,y,CW,CH);
-  c.fillStyle="#bfb19a";c.textAlign="center";c.textBaseline="middle";c.font='120px "Iansui",sans-serif';c.fillText(String(i+1),x+CW/2,y+CH/2-20);
-  c.font='34px "Iansui",sans-serif';c.fillText("照片 "+(i+1),x+CW/2,y+CH/2+70);
+  c.fillStyle="#bfb19a";c.textAlign="center";c.textBaseline="middle";c.font='120px "Iansui",sans-serif';c.fillText(String(i+1),x+CW/2,y+CH/2);
 }
-function drawCells(c,blank){
+function drawCells(c){
   const ol=F.border?INK:inkOn(F.bg);
   CELLS.forEach(([x,y],i)=>{
-    if(F.border){c.fillStyle="#fff";if(F.hand){wobPath(c,x-8,y-8,CW+16,CH+16,i*13+3,1.6);c.fill()}else c.fillRect(x-7,y-7,CW+14,CH+14)}
-    if(blank)c.clearRect(x,y,CW,CH);else if(cache[i])c.drawImage(cache[i],x,y);else placeholder(c,x,y,i);
-    if(F.hand)sketchRect(c,x,y,CW,CH,i*29+11,3.2,ol);
+    if(F.border){c.fillStyle="#fff";wobPath(c,x-8,y-8,CW+16,CH+16,i*13+3,1.6);c.fill()}
+    if(cache[i])c.drawImage(cache[i],x,y);else placeholder(c,x,y,i);
+    sketchRect(c,x,y,CW,CH,i*29+11,3.2,ol);
   });
 }
 function drawCaption(c){
-  const t=(F.text||"").trim(),ds=F.date?today():"";if(!t&&!ds)return;
-  const fam=F.font==="round"?'"Huninn"':'"Iansui"',cx=W/2,cy=BOT+(H-BOT)/2+4,two=!!(t&&ds);
+  const t=F.text,ds=F.date?today():"",fam='"Iansui"',cx=W/2,cy=BOT+(H-BOT)/2+4;
   let fs=68;c.font=`${fs}px ${fam},sans-serif`;
-  while(t&&c.measureText(t).width>W-280&&fs>36){fs-=4;c.font=`${fs}px ${fam},sans-serif`}
-  const tw=t?c.measureText(t).width:0;c.font=`32px ${fam},sans-serif`;const dw=ds?c.measureText(ds).width:0;
-  const pw=Math.max(tw,dw)+110,ph=two?150:104;let ink=F.accent;
+  const tw=c.measureText(t).width;c.font=`32px ${fam},sans-serif`;const dw=c.measureText(ds).width;
+  const pw=Math.max(tw,dw)+110,ph=150;let ink=F.accent;
   c.save();
   if(F.tstyle==="pill"){
     c.fillStyle=F.accent;rrect(c,cx-pw/2,cy-ph/2,pw,ph,ph/2);c.fill();ink=inkOn(F.accent);
-    if(F.hand){c.strokeStyle=ink;c.lineWidth=3;c.globalAlpha=.75;c.translate(2,-1.5);c.rotate(.004);rrect(c,cx-pw/2,cy-ph/2,pw,ph,ph/2);c.stroke();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1}
+    c.save();c.strokeStyle=ink;c.lineWidth=3;c.globalAlpha=.75;c.translate(2,-1.5);c.rotate(.004);rrect(c,cx-pw/2,cy-ph/2,pw,ph,ph/2);c.stroke();c.restore();
   }
   c.fillStyle=ink;c.textAlign="center";c.textBaseline="middle";
-  if(t){c.font=`${fs}px ${fam},sans-serif`;c.fillText(t,cx,two?cy-24:cy)}
-  if(ds){c.font=`32px ${fam},sans-serif`;c.globalAlpha=.85;c.fillText(ds,cx,t?cy+44:cy);c.globalAlpha=1}
-  if(F.tstyle==="plain"&&F.hand&&t){
-    const uy=two?cy+12:cy+46,hw=tw/2;c.strokeStyle=F.accent;c.lineWidth=4;c.lineCap="round";c.beginPath();
+  c.font=`${fs}px ${fam},sans-serif`;c.fillText(t,cx,ds?cy-24:cy);
+  if(ds){c.font=`32px ${fam},sans-serif`;c.globalAlpha=.85;c.fillText(ds,cx,cy+44);c.globalAlpha=1}
+  if(F.tstyle==="plain"){
+    const uy=cy+12,hw=tw/2;c.strokeStyle=F.accent;c.lineWidth=4;c.lineCap="round";c.beginPath();
     c.moveTo(cx-hw,uy);c.bezierCurveTo(cx-hw/2,uy+9,cx,uy-7,cx+hw*.4,uy+4);c.quadraticCurveTo(cx+hw*.8,uy+10,cx+hw,uy);c.stroke();
   }
   c.restore();
 }
-function cover(c,img){const r=Math.max(W/img.width,H/img.height);c.drawImage(img,(W-img.width*r)/2,(H-img.height*r)/2,img.width*r,img.height*r)}
-function renderFrame(c,blank){
+function renderFrame(c){
   c.save();c.clearRect(0,0,W,H);
   c.fillStyle=F.bg;c.fillRect(0,0,W,H);
-  if(bgImg)cover(c,bgImg);
-  if(F.hand)c.drawImage(grain(),0,0);
-  drawPattern(c);drawDividers(c);drawCells(c,blank);drawCaption(c);
+  c.drawImage(grain(),0,0);
+  drawPattern(c);drawDividers(c);drawCells(c);drawCaption(c);
   c.restore();
 }
-const out=$("out"),octx=out.getContext("2d");let rq=0;
-function buildCache(){cache=shots.map((s,i)=>{if(!s)return null;const c=document.createElement("canvas");c.width=CW;c.height=CH;paintShot(c.getContext("2d",{willReadFrequently:true}),i,0,0,CW,CH);return c});dirty=false}
-function requestRender(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(step!=="frame")return;if(dirty)buildCache();renderFrame(octx,false)})}
-const fontsReady=document.fonts?Promise.all(['68px "Iansui"','68px "Huninn"'].map(f=>document.fonts.load(f,"聖誕快樂 Merry Christmas 照片 0123456789."))).catch(()=>{}):Promise.resolve();
-function setBg(dataUrl){if(!dataUrl){bgImg=null;$("bgDel").hidden=true;return}const im=new Image();im.onload=()=>{bgImg=im;$("bgDel").hidden=false;requestRender()};im.src=dataUrl}
-setBg(F.img);
+const out=$("out"),octx=out.getContext("2d");let rq=0,framesStale=true;
+function buildCache(){cache=shots.map((s,i)=>{if(!s)return null;const c=document.createElement("canvas");c.width=CW;c.height=CH;paintShot(c.getContext("2d",{willReadFrequently:true}),i,0,0,CW,CH);return c});dirty=false;framesStale=true}
+function drawFrameThumbs(){
+  const keep=F;
+  document.querySelectorAll(".fr canvas").forEach(cv=>{F=frameOf(PRESETS.find(p=>p.id===cv.dataset.id));const x=cv.getContext("2d");x.setTransform(cv.width/W,0,0,cv.height/H,0,0);renderFrame(x)});
+  F=keep;framesStale=false;
+}
+function requestRender(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;if(step!=="frame")return;if(dirty)buildCache();renderFrame(octx);if(framesStale)drawFrameThumbs()})}
+const fontsReady=document.fonts?Promise.all(['68px "Iansui"','31px "Iansui"'].map(f=>document.fonts.load(f,"聖誕拍貼機歡迎光臨 Merry Christmas 0123456789."))).catch(()=>{}):Promise.resolve();
 
 /* ---------- controls ---------- */
 const ICON={
@@ -584,45 +674,18 @@ const ICON={
   antlers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21v-8L4 7M8 13l3-5M4 7V3M16 21v-8l4-6M16 13l-3-5M20 7V3"/></svg>'
 };
 const EXTRAS=[["snow","飄雪"],["lights","燈串"],["sparkle","閃光"],["santa","聖誕帽"],["antlers","麋鹿角"]];
-const LISTS={
-  pattern:[["none","無"],["snow","雪花"],["dots","圓點"],["stars","星星"],["plaid","格紋"],["cane","拐杖糖條紋"]],
-  area:[["all","圖案鋪滿整張"],["bottom","圖案只在下方"]],
-  divider:[["none","無"],["film","底片孔"],["snowchain","雪花串"],["dots","小圓點"],["gold","細框"]],
-  tstyle:[["pill","膠囊底"],["plain","純文字"]],
-  font:[["hand","手寫字"],["round","圓體字"]],
-  stroke:[["hand","手繪"],["clean","俐落"]]
-};
-const BGS=[["#1c1c1c","黑"],["#1f4b3a","松綠"],["#b3202f","聖誕紅"],["#14213d","夜藍"],["#f4efe6","米白"],["#7a4b2a","可可"]];
-const ACCENTS=[["#f1ece2","雪白"],["#d4af37","金"],["#c8102e","紅"],["#2e8049","綠"],["#1c1c1c","黑"]];
-const chipsHTML=(list,k)=>list.map(([val,n])=>`<button type="button" class="chip" data-k="${k}" data-v="${val}" aria-pressed="false">${n}</button>`).join("");
-const swHTML=(list,k,label)=>list.map(([val,n])=>`<button type="button" class="sw" data-k="${k}" data-v="${val}" style="background:${val}" aria-label="${label}：${n}" aria-pressed="false"></button>`).join("")+`<input type="color" id="${k}Pick" aria-label="自訂${label}">`;
-document.querySelectorAll(".fchips").forEach(e=>e.innerHTML=FILTERS.map(f=>`<button type="button" class="chip" data-f="${f.id}" aria-pressed="false"><i class="dot" style="filter:${cssOf(f)}"></i>${f.name}</button>`).join(""));
+document.querySelector(".fchips").innerHTML=FILTERS.map(f=>`<button type="button" class="chip" data-f="${f.id}" aria-pressed="false"><i class="dot" style="filter:${cssOf(f)}"></i>${f.name}</button>`).join("");
 $("extras").innerHTML=EXTRAS.map(([k,n])=>`<button type="button" class="chip" data-x="${k}" aria-pressed="false">${ICON[k]}${n}</button>`).join("");
-$("presets").innerHTML=PRESETS.map(p=>`<button type="button" class="chip" data-preset="${p.id}" aria-pressed="false">${p.name}</button>`).join("");
-$("patChips").innerHTML=chipsHTML(LISTS.pattern,"pattern");$("areaChips").innerHTML=chipsHTML(LISTS.area,"area");
-$("divChips").innerHTML=chipsHTML(LISTS.divider,"divider");$("tsChips").innerHTML=chipsHTML(LISTS.tstyle,"tstyle");
-$("fontChips").innerHTML=chipsHTML(LISTS.font,"font");$("strokeChips").innerHTML=chipsHTML(LISTS.stroke,"stroke");
-$("bgSw").innerHTML=swHTML(BGS,"bg","底色");$("acSw").innerHTML=swHTML(ACCENTS,"accent","裝飾顏色");
-function renderMine(){
-  $("mine").innerHTML=mine.length?mine.map((m,i)=>`<span class="mine"><button type="button" class="chip" data-my="${i}">${esc(m.name)}</button><button type="button" class="chip del" data-del="${i}" aria-label="刪除 ${esc(m.name)}">×</button></span>`).join(""):'<p class="note">還沒有。調好外框後按「存成我的外框」，下次打開還在。</p>';
-}
+$("frames").innerHTML=PRESETS.map(p=>`<button type="button" class="fr" data-preset="${p.id}" aria-pressed="false"><canvas data-id="${p.id}" width="150" height="225"></canvas><span>${p.name}</span></button>`).join("");
 function sync(){
-  const val=k=>k==="stroke"?(F.hand?"hand":"clean"):String(F[k]);
-  document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v.toLowerCase()===val(b.dataset.k).toLowerCase()));
   document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.preset===F.id));
   document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===FX.id));
   document.querySelectorAll("[data-x]").forEach(b=>{const k=b.dataset.x;b.setAttribute("aria-pressed",!!(k==="santa"||k==="antlers"?opt.hat===k:opt[k]))});
-  $("bgPick").value=F.bg;$("accentPick").value=F.accent;$("capText").value=F.text;$("dateChk").checked=F.date;$("borderChk").checked=F.border;
 }
-function changed(){persist();sync();requestRender()}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const ds=b.dataset;
-  if(ds.step){show(ds.step);return}
-  if(ds.k){if(ds.k==="stroke")F.hand=ds.v==="hand";else F[ds.k]=ds.v;if(ds.k!=="font")F.id=null;changed();return}
-  if(ds.preset){const p=PRESETS.find(x=>x.id===ds.preset);F={...F,...strip(p),img:null};setBg(null);changed();return}
-  if(ds.my!=null){const m=mine[+ds.my];if(m){F={...F,...m.f};setBg(F.img);changed();toast("已套用「"+m.name+"」")}return}
-  if(ds.del!=null){const m=mine.splice(+ds.del,1)[0];store("xmasMyFrames",mine);renderMine();if(m)toast("已刪除「"+m.name+"」");return}
-  if(ds.f){FX=FILTERS.find(f=>f.id===ds.f)||FX;dirty=true;applyLive();remember();sync();thumbs();requestRender();return}
+  if(ds.preset){const p=PRESETS.find(x=>x.id===ds.preset);if(p){F=frameOf(p);store("xmasFrameId",p.id);sync();requestRender()}return}
+  if(ds.f){FX=FILTERS.find(f=>f.id===ds.f)||FX;dirty=true;applyLive();remember();sync();thumbs();return}
   if(ds.x){
     const k=ds.x;
     if(k==="santa"||k==="antlers"){
@@ -633,29 +696,9 @@ document.addEventListener("click",e=>{
           .catch(()=>{opt.hat=null;sync();note("人臉偵測載入失敗，請確認網路後再試一次。")});
       }else note("");
     }else opt[k]=!opt[k];
-    remember();sync();return;
+    remember();sync();
   }
 });
-$("bgPick").addEventListener("input",e=>{F.bg=e.target.value;F.id=null;changed()});
-$("accentPick").addEventListener("input",e=>{F.accent=e.target.value;F.id=null;changed()});
-$("capText").addEventListener("input",e=>{F.text=e.target.value;persist();requestRender();if(document.fonts)document.fonts.load(`68px ${F.font==="round"?'"Huninn"':'"Iansui"'}`,F.text||" ").then(requestRender).catch(()=>{})});
-$("dateChk").onchange=e=>{F.date=e.target.checked;changed()};
-$("borderChk").onchange=e=>{F.border=e.target.checked;F.id=null;changed()};
-$("bgUp").onclick=()=>$("bgFile").click();
-$("bgDel").onclick=()=>{F.img=null;setBg(null);F.id=null;changed()};
-$("bgFile").onchange=async e=>{
-  const f=e.target.files[0];e.target.value="";if(!f)return;
-  let im;try{im=await loadImg(f)}catch(er){toast("這張圖片打不開，換一張試試看");return}
-  const c=document.createElement("canvas");c.width=W;c.height=H;cover(c.getContext("2d"),im);
-  F.img=c.toDataURL("image/jpeg",.85);F.id=null;setBg(F.img);changed();
-};
-$("saveMine").onclick=()=>{
-  let n=1;while(mine.some(m=>m.name==="我的外框 "+n))n++;
-  const item={name:"我的外框 "+n,f:{...F,id:null}};mine.push(item);
-  if(store("xmasMyFrames",mine))toast("已存成「"+item.name+"」");
-  else{item.f.img=null;if(store("xmasMyFrames",mine))toast("背景圖片太大，「"+item.name+"」存的時候沒有包含圖片");else{mine.pop();toast("存不下來，先刪掉幾個舊的外框再試")}}
-  renderMine();
-};
 
 /* ---------- saving ---------- */
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
@@ -668,18 +711,21 @@ async function savePng(canvas,name){
   const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),5000);toast("已存到「下載」資料夾");
 }
-$("saveBtn").onclick=async()=>{if(dirty)buildCache();renderFrame(octx,false);savePng(out,"christmas-photobooth-"+stamp()+".png")};
-$("dlBlank").onclick=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;renderFrame(c.getContext("2d"),true);savePng(c,"christmas-frame-"+stamp()+".png")};
+$("saveBtn").onclick=()=>{if(dirty)buildCache();renderFrame(octx);savePng(out,"christmas-photobooth-"+stamp()+".png")};
 
 /* ---------- steps ---------- */
+const STEPS={shoot:"第 1 步：選濾鏡和裝飾，然後連拍 4 張",frame:"第 2 步：選一個喜歡的外框，存照片"};
 function show(s){
-  step=s;$("shoot").hidden=s!=="shoot";$("frame").hidden=s!=="frame";
-  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.step===s?"step":"false"));
-  window.scrollTo({top:0,behavior:rm?"auto":"smooth"});
+  step=s;$("shoot").hidden=s!=="shoot";$("frame").hidden=s!=="frame";$("stepTxt").textContent=STEPS[s];
+  window.scrollTo(0,0);
   if(s==="shoot"&&stream)startLoop();
-  if(s==="frame"){requestRender();fontsReady.then(requestRender)}
+  if(s==="frame"){
+    if(!printed&&!rm){const p=$("paper");p.classList.remove("printing");void p.offsetWidth;p.classList.add("printing")}
+    printed=true;framesStale=true;requestRender();
+    fontsReady.then(()=>{framesStale=true;requestRender()});
+  }
 }
-renderMine();sync();applyLive();thumbs();
+sync();applyLive();thumbs();
 }
 </script>
 </body>
