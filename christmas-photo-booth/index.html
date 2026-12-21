@@ -31,16 +31,26 @@ button{font:inherit;color:inherit}
 .scene.go .bulbsA,.scene.go .bulbsB{animation-duration:.26s}
 @keyframes blink{50%{opacity:0}}
 .hit{position:absolute;border:0;padding:0;margin:0;background:none;cursor:pointer;border-radius:14px}
-.ringc{animation:ring 1.3s ease-in-out infinite}
+.ringc,.rings{animation:ring 1.3s ease-in-out infinite}
 @keyframes ring{50%{opacity:.18}}
-.scene.go .ringc{animation:none;opacity:0}
+.rings{visibility:hidden}
+.scene.paid .ringc{animation:none;opacity:0}
+.scene.paid .rings{visibility:visible;animation:ring .9s ease-in-out .85s infinite both}
+.scene.go .rings{animation:none;opacity:0}
+.startc{transition:filter .3s}
+.scene:not(.paid) .startc{filter:grayscale(1) opacity(.62)}
+.startc.shake,.hint.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-7%) rotate(-6deg)}45%{transform:translateX(6%) rotate(5deg)}70%{transform:translateX(-4%) rotate(-3deg)}90%{transform:translateX(2%)}}
+.ringc.nudge{animation-duration:.32s}
 .coinc{opacity:0}
-.scene.go .coinc{animation:coin .9s ease-in forwards}
+.scene.paid .coinc{animation:coin .9s ease-in forwards}
 @keyframes coin{0%{opacity:0;transform:scale(1.9)}28%{opacity:1;transform:scale(1)}50%{opacity:1;transform:translateY(0) scaleX(1)}88%{opacity:1;transform:translateY(150%) scaleX(.18)}100%{opacity:0;transform:translateY(165%) scaleX(.12)}}
-.scene.go .startc{animation:press .4s .7s}
+.scene.go .startc{animation:press .4s}
 @keyframes press{45%{transform:translate(2%,6%) scale(.86)}}
 #door{position:absolute;pointer-events:none}
 .hint{margin:0;font-size:19px;text-align:center;letter-spacing:.06em}
+.intro.back{animation:fadein .45s ease-out}
+@keyframes fadein{from{opacity:0}}
 .hint b{font-weight:normal;padding:0 5px;background:var(--swash,none) center/100% 100% no-repeat}
 
 /* ---------- inside the booth: a hand-painted curtain ---------- */
@@ -50,21 +60,25 @@ button{font:inherit;color:inherit}
   .booth::before{left:-18px}.booth::after{right:-18px;transform:scaleX(-1)}
 }
 .plate{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:center}
-.plate b{position:relative;z-index:2;font-size:27px;color:var(--red);letter-spacing:.14em;transform:rotate(-1.5deg);margin-top:-1px}
+.plate b{position:relative;z-index:2;font-size:min(27px,7.4vw);color:var(--red);letter-spacing:.14em;transform:rotate(-1.5deg);margin-top:-1px}
 .plate .blA{animation:blink 1.4s steps(1) infinite}.plate .blB{animation:blink 1.4s steps(1) -.7s infinite}
 .pstk{position:absolute;z-index:3;right:4px;top:4px;width:58px;height:auto;transform:rotate(9deg);pointer-events:none}
-.view{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
-.bezel{position:relative;padding:15px}
+.view{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.deco{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;margin-top:-2px}
+.deco canvas{display:block}
+.bezel{position:relative;flex:none;padding:15px}
 .bezel>.skin{z-index:3}
 .stage{position:relative;overflow:hidden;background:#2e221d}
-.stage video,.stage #upc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.win{position:absolute;overflow:hidden;background:#2e221d}
+.win video,.win #upc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#frameC{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .stage video{transform:scaleX(-1)}
 .tint,.leak,.vig,.grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tint{mix-blend-mode:soft-light}
 .leak{mix-blend-mode:screen;background:radial-gradient(circle at 92% 8%,rgba(255,110,40,.55),rgba(255,170,60,.22) 32%,transparent 62%)}
 .grain{mix-blend-mode:overlay}
-.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;margin:0;text-align:center;font-size:18px;line-height:1.7;color:var(--cream);white-space:pre-line}
-.badge{position:absolute;left:12px;top:12px;z-index:4;background:var(--paper);color:var(--ink);font-size:14px;padding:1px 10px;border:2px solid var(--ink);border-radius:14px 4px 12px 5px/5px 12px 4px 14px;transform:rotate(-3deg)}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;margin:0;text-align:center;font-size:min(17px,4.4vw);line-height:1.7;color:var(--cream);white-space:pre-line}
+.badge{position:absolute;left:6px;bottom:6px;z-index:4;max-width:calc(100% - 12px);background:var(--paper);color:var(--ink);font-size:13px;line-height:1.35;padding:2px 9px;border:2px solid var(--ink);border-radius:14px 4px 12px 5px/5px 12px 4px 14px;transform:rotate(-3deg)}
 .count{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-family:"Yusei Magic",sans-serif;font-size:min(34vw,170px);color:var(--paper);pointer-events:none;
   text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),6px 7px 0 rgba(30,10,10,.45)}
 .count.pop{animation:pop 1s ease-out}
@@ -79,7 +93,7 @@ button{font:inherit;color:inherit}
 @keyframes devel{0%{filter:contrast(.22) brightness(1.65) saturate(.1) sepia(.35);opacity:.55}100%{filter:none;opacity:1}}
 .skip{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:15px;color:var(--cream);animation:blinkT 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes blinkT{50%{opacity:.35}}
-.dock{flex:none;padding:2px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.dock{flex:none;padding:2px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .modes{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:9px;padding:0 3px}
 .mode{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:min(7px,1.8vw) min(7px,1.8vw) 4px;border:0;background:none;cursor:pointer;transform:rotate(var(--rot,0deg));transition:transform .15s}
 .mode .th{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:1}
@@ -96,8 +110,14 @@ button{font:inherit;color:inherit}
 .big>span{position:relative;z-index:1;display:inline-block;transform:rotate(-1deg)}
 .big:active:not(:disabled){transform:translate(4px,5px)}
 .big:disabled{transform:translate(4px,5px);cursor:default;color:#8a6c5c}
-.links{display:flex;justify-content:center;gap:26px;min-height:30px}
-.link{background:none;border:none;padding:3px 2px 6px;font-size:16px;color:var(--cream);cursor:pointer;background:var(--squig,none) left bottom/auto 6px repeat-x}
+.links{display:flex;justify-content:center;gap:16px;min-height:44px}
+/* small hand-drawn paper tags: the face is pressed onto its shadow */
+.tag{position:relative;min-height:44px;min-width:44px;border:0;background:none;padding:0 15px;font-size:16px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tag>span{position:relative;z-index:1;display:inline-block;transform:rotate(-1deg)}
+.tag>.tface,.tag>span{transition:transform .06s}
+.tag:active>.tface,.tag:active>span{transform:translate(2px,3px)}
+.back{position:absolute;z-index:4;left:4px;top:10px;padding:0 12px 0 34px;font-size:15px}
+.back[hidden]{display:none}
 
 /* ---------- curtain, flash, toast ---------- */
 .curtain{position:fixed;inset:0;z-index:20;display:flex;pointer-events:none;transition:opacity .3s}
@@ -106,7 +126,7 @@ button{font:inherit;color:inherit}
 .curtain.open .l,.curtain.open .r{transform:scaleX(.07)}
 .curtain.gone{opacity:0}
 .flash{position:fixed;inset:0;z-index:30;background:#fffaf0;opacity:0;pointer-events:none}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) rotate(-1.5deg);z-index:40;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px 5px 14px 6px/6px 14px 5px 16px;box-shadow:3px 4px 0 rgba(61,44,37,.3);padding:8px 16px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center;font-size:16px}
+.toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%) rotate(-1.5deg);z-index:40;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:16px 5px 14px 6px/6px 14px 5px 16px;box-shadow:2px 3px 0 rgba(61,44,37,.3);padding:5px 13px;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:86vw;text-align:center;font-size:14px}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -119,29 +139,34 @@ button{font:inherit;color:inherit}
       <canvas class="full bulbsA" id="bulbsA"></canvas>
       <canvas class="full bulbsB" id="bulbsB"></canvas>
       <canvas class="ringc" id="ringC"></canvas>
+      <canvas class="rings" id="ringS"></canvas>
       <canvas class="startc" id="startC"></canvas>
       <canvas class="coinc" id="coinC"></canvas>
       <div id="door"></div>
       <button class="hit" id="coinSlot" type="button" aria-label="投幣孔，點一下投幣進去拍照"></button>
-      <button class="hit" id="startBtn" type="button" aria-label="開始鈕"></button>
+      <button class="hit" id="startBtn" type="button" aria-label="開始鈕（請先投幣）" aria-disabled="true"></button>
     </div>
-    <p class="hint">點<b>投幣孔</b>投幣，進去拍照</p>
+    <p class="hint" id="hint">點<b>投幣孔</b>投幣，進去拍照</p>
   </div>
 </section>
 
 <main class="booth" id="booth" hidden>
-  <header class="plate" id="plate" aria-hidden="true"><b class="title">阿金照相館</b></header>
+  <header class="plate" id="plate"><b class="title" aria-hidden="true">阿金照相館</b><button class="tag back" id="backBtn" type="button" aria-label="回去機台外面"><span>回去</span></button></header>
   <section class="view" id="view">
     <div class="bezel" id="bezel">
       <div class="stage" id="stage">
-        <video id="v" playsinline muted></video>
-        <canvas id="upc"></canvas>
-        <div class="tint" id="tint"></div><div class="leak" id="leak"></div><canvas class="grain" id="grain" width="200" height="150"></canvas><div class="vig" id="vig"></div>
-        <p class="msg" id="msg"></p>
-        <span class="badge" id="badge" hidden></span>
+        <div class="win" id="win">
+          <video id="v" playsinline muted></video>
+          <canvas id="upc"></canvas>
+          <div class="tint" id="tint"></div><div class="leak" id="leak"></div><canvas class="grain" id="grain" width="200" height="150"></canvas><div class="vig" id="vig"></div>
+          <p class="msg" id="msg"></p>
+          <span class="badge" id="badge" hidden></span>
+        </div>
+        <canvas id="frameC" aria-hidden="true"></canvas>
         <div class="count" id="count" aria-live="assertive"></div>
       </div>
     </div>
+    <div class="deco" id="deco" aria-hidden="true"><canvas id="decoC"></canvas></div>
     <div class="output" id="output" hidden>
       <div class="slot" id="slot"></div>
       <div class="paper" id="paper"><canvas id="strip" aria-label="你的照片條"></canvas></div>
@@ -151,7 +176,7 @@ button{font:inherit;color:inherit}
   <footer class="dock">
     <div class="modes" id="modes" role="radiogroup" aria-label="模式"></div>
     <div class="bigw"><div class="bigsh" id="bigsh"></div><button class="big" id="big" type="button"><span id="bigT">開始拍照</span></button></div>
-    <div class="links"><button class="link" id="linkA" type="button"></button><button class="link" id="linkB" type="button"></button></div>
+    <div class="links"><button class="tag" id="linkA" type="button"><span></span></button><button class="tag" id="linkB" type="button"><span></span></button></div>
   </footer>
 </main>
 <div class="curtain" id="curtain" hidden><i class="l"></i><i class="r"></i></div>
@@ -202,6 +227,8 @@ const SFX=(()=>{
       for(let i=0;i<6;i++)tone(t+.08+i*.13,1800+Math.random()*500,.07,.035,"triangle");  /* rings sliding on the rod */
     },
     beep(hi){if(ctx())tone(ac.currentTime+.01,hi?1320:880,.14,.12)},
+    nope(){ if(!ctx())return;const t=ac.currentTime+.01;tone(t,233,.11,.16,"triangle");tone(t+.13,175,.2,.16,"triangle")},
+    press(){ if(!ctx())return;const t=ac.currentTime+.01;burst(t,.03,.4,"bandpass",900,2);tone(t,220,.07,.2,"triangle")},
     shutter(){ if(!ctx())return;const t=ac.currentTime+.01;burst(t,.035,.6,"highpass",1800);burst(t+.075,.05,.45,"bandpass",1200,1.5);tone(t,90,.08,.25)},
     motor(sec){ if(!ctx())return;this.motorStop();const t=ac.currentTime;
       const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.3);g.gain.setValueAtTime(.5,t+sec-.35);g.gain.exponentialRampToValueAtTime(.0001,t+sec);g.connect(out);
@@ -217,8 +244,8 @@ const SFX=(()=>{
 
 /* ---------- looks ---------- */
 const MODES={
-  film:{name:"黑白菲林",aspect:4/3,css:"grayscale(1) contrast(1.45) brightness(1.02)",liveGrain:.42,vig:.6,
-        ops:[["grayscale",1],["contrast",1.45],["brightness",1.02]],grain:26,expo:.09},
+  film:{name:"黑白菲林",aspect:4/3,css:"grayscale(1) contrast(1.1) brightness(.98)",liveGrain:.3,vig:.26,veil:.07,
+        ops:[["grayscale",1],["contrast",1.1],["brightness",.98]],lift:10,knee:12,grain:18,expo:.04},
   vintage:{name:"彩色復古",aspect:4/3,css:"sepia(.32) saturate(.68) contrast(.9) brightness(1.06)",liveGrain:.18,vig:.3,
         ops:[["sepia",.32],["saturate",.68],["contrast",.9],["brightness",1.06]],lift:18,grain:9,tint:["#ffc864","soft-light",.4],leak:true},
   ajin:{name:"阿金阿寶框",aspect:4/3,css:"saturate(1.06) contrast(1.04)",ops:[["saturate",1.06],["contrast",1.04]]},
@@ -240,7 +267,7 @@ function processShot(src,m,w,h,o){
   const c=mk(w,h),x=c.getContext("2d",{willReadFrequently:true});
   coverDraw(x,src,w,h,o.mirror);
   const im=x.getImageData(0,0,w,h),d=im.data,ops=m.ops.map(p=>({k:p[0],a:p[1],m:mat(p[0],p[1])}));
-  const ex=o.expo||1,lift=m.lift||0,lk=1-lift/255,gr=(m.grain||0)*(o.grainScale==null?1:o.grainScale);
+  const ex=o.expo||1,lo=m.lift||0,hi=255-(m.knee||0),kk=(hi-lo)/255,gr=(m.grain||0)*(o.grainScale==null?1:o.grainScale);
   const cl=v=>v<0?0:v>255?255:v;
   for(let i=0;i<d.length;i+=4){
     let R=d[i],G=d[i+1],B=d[i+2];
@@ -252,7 +279,7 @@ function processShot(src,m,w,h,o){
       R=cl(R);G=cl(G);B=cl(B);
     }
     R*=ex;G*=ex;B*=ex;
-    if(lift){R=R*lk+lift;G=G*lk+lift;B=B*lk+lift}
+    if(kk<1){R=lo+cl(R)*kk;G=lo+cl(G)*kk;B=lo+cl(B)*kk}   /* lift the blacks, hold the whites below paper white */
     if(gr){const n=(Math.random()+Math.random()-1)*gr;R+=n;G+=n;B+=n}
     d[i]=R;d[i+1]=G;d[i+2]=B;
   }
@@ -549,7 +576,9 @@ function curtainTile(w,h,sc,seed,folds){
 }
 
 /* ---------- the photo strips, drawn by hand ---------- */
-const TOP={film:110,vintage:110,ajin:300,xmas:330},BOT={film:470,vintage:470,ajin:540,xmas:600};
+const TOP={film:110,vintage:110,ajin:300,xmas:330},BOT={film:530,vintage:530,ajin:560,xmas:600};
+/* the part of each strip the live preview shows: the first frame and the art around it */
+const CROP={film:[0,0,1200,930],vintage:[0,0,1200,930],ajin:[0,14,1200,1106],xmas:[0,14,1200,1136]};
 const SEED={film:301,vintage:302,ajin:303,xmas:304};
 function geo(id){const top=TOP[id],txt=top+3150;return{w:1200,h:txt+BOT[id],txt,cells:[0,1,2,3].map(i=>[100,top+i*790,1000,750])}}
 const tiles={};
@@ -577,10 +606,10 @@ function placePhoto(x,img,[cx,cy,cw,ch],rnd){x.save();trace(x,wob(densify(rr(cx,
 function frames(x,G,col,w,rnd,outer){G.cells.forEach(([cx,cy,cw,ch])=>{ink(x,rr(cx-5,cy-5,cw+10,ch+10,12),{rnd,w,col,closed:true,amp:w*.6});if(outer)ink(x,rr(cx-20,cy-20,cw+40,ch+40,18),{rnd,w:3,col:outer,closed:true,amp:3})})}
 function brand(x,G,cx,col,rnd){
   const y=G.txt;
-  letters(x,"阿金照相館",cx,y+125,'120px "Yusei Magic"',col[0],10,rnd,5);
-  letters(x,"AJIN PHOTO BOOTH",cx,y+226,'46px "Gochi Hand"',col[1],9,rnd,2.5);
-  line(x,[[cx-230,y+268],[cx-20,y+264]],rnd,3.4,col[1]);line(x,[[cx+20,y+264],[cx+230,y+268]],rnd,3.4,col[1]);doodle(x,"heart",cx,y+265,24,0,rnd,col[1]);
-  letters(x,today(),cx,y+322,'44px "Gochi Hand"',col[2],2,rnd,1.5);letters(x,HANDLE,cx,y+378,'44px "Gochi Hand"',col[2],1,rnd,1.5);
+  letters(x,"阿金照相館",cx,y+120,'120px "Yusei Magic"',col[0],10,rnd,5);
+  letters(x,"AJIN PHOTO BOOTH",cx,y+216,'46px "Gochi Hand"',col[1],9,rnd,2.5);
+  line(x,[[cx-230,y+258],[cx-20,y+254]],rnd,3.4,col[1]);line(x,[[cx+20,y+254],[cx+230,y+258]],rnd,3.4,col[1]);doodle(x,"heart",cx,y+255,24,0,rnd,col[1]);
+  letters(x,today(),cx,y+340,'74px "Gochi Hand"',col[2],3,rnd,2);letters(x,HANDLE,cx,y+425,'70px "Gochi Hand"',col[2],1,rnd,2);
 }
 const peek=(x,G,fn,o)=>{const k=1.5;x.save();x.translate(730,G.cells[0][1]-156*k);x.scale(k,k);fn(x,o);x.restore()};
 const sitter=(x,G,o)=>{const k=1.55;x.save();x.translate(34,G.h-26-219*k);x.scale(k,k);drawAjin(x,o);x.restore()};
@@ -622,9 +651,9 @@ function drawOver(x,id,G,r){
     for(let k=0;k<11;k++){const s1=26+r()*12,s2=26+r()*12,a=r(),b=r(),y1=G.cells[0][1]+420+k*300,y2=y1+140;if(y1<G.txt-40)D("snow",56,y1,s1,a,PAL.cream);if(y2<G.txt-40)D("snow",1144,y2,s2,b,PAL.cream)}
     D("holly",130,cy(0,30),78,-.2);D("cane",1070,cy(1,716),70,.2);D("gift",128,cy(2,40),62,-.1);D("star",1072,cy(2,720),58,.2);D("holly",1068,cy(3,32),66,.3);D("cane",130,cy(3,712),64,-.2);
     peek(x,G,drawAbao,{pose:"peek",hat:true,seed:23});sitter(x,G,{sweater:true,seed:24});
-    const y=G.txt;letters(x,"Merry Christmas",735,y+128,'90px "Gochi Hand"',PAL.mustard,2,r,4);
-    letters(x,"阿金照相館",735,y+262,'76px "Yusei Magic"',PAL.cream,8,r,3);
-    letters(x,today()+"  ·  "+HANDLE,735,y+354,'40px "Gochi Hand"',PAL.cream,1,r,1.5);
+    const y=G.txt;letters(x,"Merry Christmas",735,y+118,'90px "Gochi Hand"',PAL.mustard,2,r,4);
+    letters(x,"阿金照相館",735,y+236,'76px "Yusei Magic"',PAL.cream,8,r,3);
+    letters(x,today(),735,y+332,'68px "Gochi Hand"',PAL.cream,3,r,1.5);letters(x,HANDLE,735,y+410,'64px "Gochi Hand"',PAL.cream,1,r,1.5);
     D("star",735,y+38,34,0);
   }
 }
@@ -638,6 +667,17 @@ function thumbLayers(id){
   x=o.getContext("2d");x.setTransform(k,0,0,k,0,0);drawOver(x,id,G,RNG(SEED[id]+1));
   x.setTransform(1,0,0,1,0,0);ink(x,rr(1.5,1.5,147,147,6),{rnd:RNG(SEED[id]+2),w:2.2,closed:true,amp:.8});
   return thumbCache[id]={u,o};
+}
+
+/* the live preview's frame: the strip's background and doodles around frame 1, with a hole for the photo */
+let frameCache={};
+function frameArt(id,w,h){
+  const d=DPR(),key=id+":"+w+"x"+h+"@"+d;if(frameCache[key])return frameCache[key];
+  const[X,Y,W,H]=CROP[id],G=geo(id),c=mk(Math.round(w*d),Math.round(h*d)),x=c.getContext("2d"),kx=c.width/W,ky=c.height/H;
+  x.setTransform(kx,0,0,ky,-X*kx,-Y*ky);drawUnder(x,id,G,RNG(SEED[id]));
+  const[cx,cy,cw,ch]=G.cells[0];x.save();x.globalCompositeOperation="destination-out";trace(x,wob(densify(rr(cx,cy,cw,ch,10),true,10),3.5,RNG(SEED[id]+10),true),true);x.fill();x.restore();
+  drawOver(x,id,G,RNG(SEED[id]+1));
+  return frameCache[key]=c;
 }
 
 /* ---------- hand-drawn skins for the booth's parts, redrawn when they change size ---------- */
@@ -663,8 +703,25 @@ const SK={
   bigFace(x,w,h,r){const b=rr(4,4,w-10,h-10,18);shape(x,b,PAL.cream,r,{w:3.4,lw:3.6});hatch(x,b,{rnd:r,region:rr(4,h-21,w,16,0),gap:4.5,a:.16})},
   bigShadow(x,w,h,r){crayon(x,rr(4,4,w-10,h-10,18),PAL.ink,{rnd:r,spill:1.4,solid:.9,tooth:false})},
   mode(x,w,h,r){const b=rr(3,3,w-7,h-7,8);crayon(x,mapPts(b,(a,c)=>[a+2.5,c+3]),PAL.ink,{rnd:r,solid:.24,tooth:false,dens:.2,spill:.5});crayon(x,b,"#fffdf6",{rnd:r,spill:.6,solid:.96,dens:.3,tooth:false});ink(x,b,{rnd:r,w:1.3,closed:true,a:.45})},
-  sel(x,w,h,r){ink(x,rr(3,3,w-6,h-6,16),{rnd:r,w:3.4,col:PAL.mustard,closed:true,amp:2.4})}
+  sel(x,w,h,r){ink(x,rr(3,3,w-6,h-6,16),{rnd:r,w:3.4,col:PAL.mustard,closed:true,amp:2.4})},
+  tagFace(x,w,h,r){const b=rr(3,7,w-9,h-15,10);shape(x,b,PAL.cream,r,{w:2.4,lw:3});hatch(x,b,{rnd:r,region:rr(3,h-17,w,10,0),gap:4,a:.14})},
+  backFace(x,w,h,r){SK.tagFace(x,w,h,r);const m=h/2-1;line(x,[[29,m],[12,m+.5]],r,2.4);line(x,[[12,m+.5],[19,m-6]],r,2.4,null,{double:false});line(x,[[12,m+.5],[19,m+7]],r,2.4,null,{double:false})},
+  tagShadow(x,w,h,r){crayon(x,rr(5,10,w-9,h-15,10),PAL.ink,{rnd:r,spill:1,solid:.85,tooth:false})}
 };
+/* the little price sign hanging under the window, with 阿金 peeking over it */
+const DECO={w:264,h:132};
+function drawDeco(x,res,top){
+  const r=RNG(57);x.translate(0,top);
+  line(x,[[66,-top],[70,46]],r,2);line(x,[[198,-top],[194,46]],r,2);
+  const b=rr(14,44,236,82,12);shape(x,b,PAL.cream,r,{w:2.8});hatch(x,b,{rnd:r,region:rr(14,112,236,16,0),gap:4,a:.2});
+  for(const a of[70,194])shape(x,ell(a,48,3.6,3.6),PAL.metalDk,r,{w:1.2,spill:.3});
+  letters(x,"價目表",108,66,'17px "Yusei Magic"',PAL.ink,4,r,.8);line(x,[[80,79],[136,78]],r,1.5,PAL.mustard,{double:false});
+  letters(x,"一次四格",92,102,'25px "Yusei Magic"',PAL.red,2,r,1.2);
+  crayon(x,rr(150,90,70,24,10),PAL.mustard,{rnd:r,spill:1.6,solid:.5,dens:.6,lw:2.4});
+  letters(x,"免費",185,102,'25px "Yusei Magic"',PAL.ink,3,r,1);
+  doodle(x,"star",34,66,15,-.2,r);doodle(x,"sparkle",230,104,13,.2,r,PAL.mustard);
+  placeSticker(x,q=>drawAjin(q,{pose:"peek",seed:63}),184,-1,.29,.06,res);
+}
 function plateBulbs(x,w,h,r,lit){
   const n=Math.max(6,Math.floor((w-40)/36));
   for(let i=0;i<n;i++){const bx=26+i*(w-52)/(n-1);for(const by of[9,h-9]){
@@ -689,6 +746,7 @@ function boothArt(){
   skin($("plate"),SK.bulbs(true),{cls:"blB",seed:71});skin($("plate"),SK.bulbs(false),{cls:"blA",seed:72});skin($("plate"),SK.plate,{seed:73});
   skin($("bezel"),SK.bezel,{seed:74});skin($("slot"),SK.slot,{seed:75});
   skin($("big"),SK.bigFace,{seed:76});skin($("bigsh"),SK.bigShadow,{seed:77});
+  [["linkA",SK.tagFace,101],["linkB",SK.tagFace,103],["backBtn",SK.backFace,105]].forEach(([id,f,sd])=>{skin($(id),f,{cls:"tface",seed:sd});skin($(id),SK.tagShadow,{cls:"tsh",seed:sd+1})});
   const d=DPR();
   const a=sticker(200,230,q=>drawAbao(q,{pose:"peek",seed:61}),{border:12,scale:58/236*d});a.className="pstk";$("plate").appendChild(a);
   const b=sticker(200,230,q=>drawAjin(q,{pose:"peek",seed:62}),{border:12,scale:62/236*d});b.className="ostk";$("output").appendChild(b);
@@ -698,7 +756,7 @@ function boothArt(){
 const SW=420,SH=670;
 const BULBS=[];
 for(const ly of[-40,40])for(let i=0;i<9;i++){const lx=-134+i*33.5,c=Math.cos(-.02),s=Math.sin(-.02);BULBS.push([160+lx*c-ly*s,104+lx*s+ly*c])}
-const BOX={ring:[206,340,74,64],start:[219,434,48,48],coin:[228,305,30,30],coinSlot:[204,336,80,92],startBtn:[208,430,70,80],door:[36,176,152,442]};
+const BOX={ring:[206,340,74,64],ringS:[206,426,74,64],start:[219,434,48,48],coin:[228,305,30,30],coinSlot:[204,336,80,92],startBtn:[208,430,70,80],door:[36,176,152,442]};
 function label(x,t,cx,cy,size){x.save();x.fillStyle=PAL.ink;x.font=`${size||16}px "Iansui"`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,cx,cy);x.restore()}
 function drawScene(x){
   const r=RNG(31);
@@ -750,6 +808,7 @@ function layoutScene(force){
     placeSticker(x,q=>drawAbao(q,{seed:53}),300,526,.44,.1,res)});
   paint("bulbsA",x=>drawBulbs(x,false));paint("bulbsB",x=>drawBulbs(x,true));
   paint("ringC",x=>ink(x,rr(5,5,64,54,18),{rnd:RNG(43),w:3.2,col:PAL.mustard,closed:true,amp:2}),BOX.ring);
+  paint("ringS",x=>ink(x,rr(5,5,64,54,18),{rnd:RNG(46),w:3.2,col:PAL.mustard,closed:true,amp:2}),BOX.ringS);
   paint("startC",x=>{const r=RNG(44);shape(x,ell(24,24,19,19),PAL.mustard,r,{w:2.6});crayon(x,ell(21,20,9,7),"#ecd08a",{rnd:r,spill:1,solid:.7})},BOX.start);
   paint("coinC",x=>{const r=RNG(45);shape(x,ell(15,15,12,12),"#d9ad4c",r,{w:2.2});ink(x,ell(15,15,6.5,6.5),{rnd:r,w:1.4,closed:true,col:"#8a6420"})},BOX.coin);
   for(const k of["coinSlot","startBtn","door"])pos($(k),BOX[k]);
@@ -757,7 +816,7 @@ function layoutScene(force){
 
 /* ---------- state ---------- */
 const v=$("v"),stage=$("stage"),view=$("view"),strip=$("strip"),upc=$("upc");
-let entering=false;
+let entering=false,paid=false,paidAt=0,camGen=0;
 let state="live",source="cam",cam="idle",uploads=[],modeId="film",shots=[],devTimer=0,devStart=0,devBusy=false,skipReq=false;
 const PH=(()=>{const c=mk(400,300),x=c.getContext("2d"),r=RNG(55);fillTex(x,crayonTile("#7b6f63"),400,300);shape(x,ell(200,128,50,58),"#b3a796",r,{w:4});shape(x,curvy([86,306],[[[92,214],[308,214],[314,306]]],16),"#b3a796",r,{w:4});return c})();
 const camShown=()=>source==="cam"&&cam==="on";
@@ -785,17 +844,37 @@ function drawThumbs(){
 /* ---------- live preview ---------- */
 function applyLive(){
   const m=MODES[modeId];v.style.filter=upc.style.filter=m.css;
-  $("tint").style.cssText=m.tint?`background:${m.tint[0]};opacity:${m.tint[2]}`:"display:none";
+  const t=$("tint"),vis=t.style.visibility;
+  t.style.cssText=m.tint?`background:${m.tint[0]};opacity:${m.tint[2]};mix-blend-mode:${m.tint[1]}`:m.veil?`background:#808080;opacity:${m.veil};mix-blend-mode:normal`:"display:none";t.style.visibility=vis;
   $("leak").style.display=m.leak?"":"none";
   $("grain").style.opacity=m.liveGrain||0;
   $("vig").style.background=m.vig?`radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(0,0,0,${m.vig}) 100%)`:"none";
 }
 function paintGrain(){const g=$("grain"),x=g.getContext("2d"),im=x.createImageData(g.width,g.height),d=im.data;for(let i=0;i<d.length;i+=4){const n=Math.random()*255;d[i]=d[i+1]=d[i+2]=n;d[i+3]=255}x.putImageData(im,0,0)}
+/* the window shows the first frame of the strip with its border and doodles; the photo sits in the hole */
+let room=0;
 function fitStage(){
-  const a=MODES[modeId].aspect,aw=view.clientWidth-24-30,ah=view.clientHeight-24-30;if(aw<=0||ah<=0)return;
-  const w=Math.floor(Math.min(aw,ah*a)),h=Math.floor(w/a);stage.style.width=w+"px";stage.style.height=h+"px";drawUp();
+  const[X,Y,W,H]=CROP[modeId],a=W/H,aw=view.clientWidth-24-30,ah=view.clientHeight-24-30;if(aw<=0||ah<=0)return;
+  const w=Math.floor(Math.min(aw,ah*a)),h=Math.floor(w/a);stage.style.width=w+"px";stage.style.height=h+"px";
+  const[cx,cy,cw,ch]=geo(modeId).cells[0];Object.assign($("win").style,{left:(cx-X)/W*100+"%",top:(cy-Y)/H*100+"%",width:cw/W*100+"%",height:ch/H*100+"%"});
+  room=ah-h;paintFrame();drawUp();fitDeco();
 }
-function drawUp(){if(!upShown())return;const d=Math.min(2,devicePixelRatio||1),w=Math.round(stage.clientWidth*d),h=Math.round(stage.clientHeight*d);if(!w||!h)return;upc.width=w;upc.height=h;coverDraw(upc.getContext("2d"),uploads[0],w,h,false)}
+function paintFrame(){
+  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  const c=$("frameC"),a=frameArt(modeId,w,h);if(c.width!==a.width||c.height!==a.height){c.width=a.width;c.height=a.height}
+  const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(a,0,0);
+}
+/* 4: the price sign fills the empty wall under the window when there is room for it */
+let decoKey="";
+function fitDeco(){
+  const dc=$("deco"),live=state==="live"||state==="shooting",s=Math.min(1.2,(room-10)/DECO.h,(view.clientWidth-24)/DECO.w);
+  dc.hidden=!live||s<.75;if(dc.hidden)return;
+  const ah=Math.max(DECO.h*s,dc.clientHeight),Hc=ah/s,top=Math.max(0,(Hc-DECO.h)/2-6);
+  const d=DPR(),key=s.toFixed(3)+":"+Math.round(ah)+"@"+d;if(key===decoKey)return;decoKey=key;
+  const c=$("decoC"),res=s*d;c.style.width=DECO.w*s+"px";c.style.height=ah+"px";c.width=Math.round(DECO.w*res);c.height=Math.round(ah*d);
+  const x=c.getContext("2d");x.setTransform(res,0,0,res,0,0);drawDeco(x,res,top);
+}
+function drawUp(){if(!upShown())return;const d=Math.min(2,devicePixelRatio||1),wn=$("win"),w=Math.round(wn.clientWidth*d),h=Math.round(wn.clientHeight*d);if(!w||!h)return;upc.width=w;upc.height=h;coverDraw(upc.getContext("2d"),uploads[0],w,h,false)}
 function fitStrip(){
   if(!strip.width)return;const a=strip.width/strip.height,ah=view.clientHeight-24-14-12-28,aw=view.clientWidth-24-24;
   const h=Math.floor(Math.min(ah,aw/a)),w=Math.floor(h*a);strip.style.height=h+"px";strip.style.width=w+"px";$("slot").style.width=(w+30)+"px";
@@ -811,21 +890,21 @@ function loop(now){
 requestAnimationFrame(loop);
 
 /* ---------- what the screen and buttons say ---------- */
-function setLink(el,txt,fn){el.textContent=txt||"";el.style.visibility=txt?"visible":"hidden";el.onclick=fn||null}
+function setLink(el,txt,fn){el.querySelector("span").textContent=txt||"";el.style.visibility=txt?"visible":"hidden";el.onclick=fn||null}
 function ui(){
   const live=state==="live"||state==="shooting";
   $("bezel").hidden=!live;$("output").hidden=live;$("modes").hidden=!live;$("modes").classList.toggle("lock",state==="shooting");
-  $("skip").hidden=state!=="develop";
+  $("skip").hidden=state!=="develop";$("backBtn").hidden=state==="shooting"||state==="develop";
   const vid=camShown(),up=upShown(),showPic=vid||up;
   v.style.visibility=vid?"visible":"hidden";upc.style.visibility=up?"visible":"hidden";
   ["tint","leak","grain","vig"].forEach(id=>$(id).style.visibility=showPic?"visible":"hidden");
   const msg=$("msg");msg.hidden=showPic;
   if(!showPic)msg.textContent=source==="cam"?(cam==="starting"?"鏡頭開啟中…":"按下方按鈕開啟鏡頭"):(cam==="blocked"?"沒有可用的鏡頭也沒關係\n上傳 1–4 張照片就能沖洗":"上傳 1–4 張照片");
-  const badge=$("badge");badge.hidden=!up||!live;badge.textContent=`已選 ${uploads.length} 張`;
+  const badge=$("badge"),n=uploads.length;badge.hidden=!up||!live;badge.textContent=n===1?"已選 1 張・會重複沖成四格":n<4?`已選 ${n} 張・會輪流排滿四格`:"已選 4 張";
   const big=$("big"),bt=$("bigT"),A=$("linkA"),B=$("linkB");big.disabled=false;
   if(state==="shooting"){bt.textContent=`拍攝中 ${shots.length+1} / 4`;big.disabled=true;setLink(A);setLink(B)}
   else if(state==="develop"){bt.textContent="沖洗中…";big.disabled=true;setLink(A);setLink(B)}
-  else if(state==="result"){bt.textContent="下載 PNG";setLink(A,"再拍一次",again);setLink(B)}
+  else if(state==="result"){bt.textContent="下載 PNG";setLink(A,"再拍一次",again);setLink(B,"回機台外",goOutside)}
   else if(source==="cam"){
     bt.textContent=cam==="on"?"開始拍照":cam==="starting"?"鏡頭開啟中…":"開啟鏡頭";big.disabled=cam==="starting";
     setLink(A,"改用上傳照片",()=>$("file").click());setLink(B);
@@ -833,17 +912,19 @@ function ui(){
     bt.textContent=uploads.length?"開始沖洗":"上傳照片";
     setLink(A,uploads.length?"重新選照片":"",()=>$("file").click());setLink(B,cam!=="blocked"?"改用鏡頭":"",useCam);
   }
+  fitDeco();
 }
 
 /* ---------- camera and uploads ---------- */
 async function startCam(){
   if(cam==="on"||cam==="starting")return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){cam="blocked";if(source==="cam")source="upload";ui();return}
-  cam="starting";ui();
+  cam="starting";ui();const gen=camGen;
   try{
     const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});
+    if(gen!==camGen){s.getTracks().forEach(t=>t.stop());return}
     v.srcObject=s;await v.play().catch(()=>{});cam="on";
-  }catch(e){cam="blocked";if(source==="cam")source="upload"}
+  }catch(e){if(gen!==camGen)return;cam="blocked";if(source==="cam")source="upload"}
   ui();drawThumbs();
 }
 function useCam(){source="cam";if(cam==="idle")startCam();ui();drawThumbs()}
@@ -851,8 +932,9 @@ const loadImg=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(
 $("file").onchange=async e=>{
   const all=[...e.target.files];e.target.value="";if(!all.length||state==="shooting"||state==="develop")return;
   let ims;try{ims=await Promise.all(all.slice(0,4).map(loadImg))}catch(er){toast("有照片打不開，換一張試試看");return}
-  if(all.length>4)toast("只會用前 4 張");
   uploads=ims;source="upload";state="live";ui();drawUp();drawThumbs();
+  /* 9: say what happens to fewer than four photos */
+  toast(all.length>4?"只會用前 4 張":ims.length===1?"只有 1 張，會重複沖成四格":ims.length<4?`${ims.length} 張會輪流排滿四格`:"4 張照片都選好了");
 };
 
 /* ---------- shooting ---------- */
@@ -874,7 +956,7 @@ function flash(){const f=$("flash");f.style.transition="none";f.style.opacity=".
 /* ---------- developing ---------- */
 function fontsReady(){
   if(!document.fonts)return Promise.resolve();
-  return Promise.race([Promise.all([document.fonts.load('120px "Yusei Magic"',"阿金照相館"),document.fonts.load('44px "Gochi Hand"',"AJIN PHOTO BOOTH Merry Christmas "+HANDLE+" 0123456789.·A"),document.fonts.load('16px "Iansui"',"投幣開始出片口")]),wait(3000)]).catch(()=>{});
+  return Promise.race([Promise.all([document.fonts.load('120px "Yusei Magic"',"阿金照相館價目表一次四格免費"),document.fonts.load('44px "Gochi Hand"',"AJIN PHOTO BOOTH Merry Christmas "+HANDLE+" 0123456789.·A"),document.fonts.load('16px "Iansui"',"投幣開始出片口")]),wait(3000)]).catch(()=>{});
 }
 async function developRun(){
   clearTimeout(devTimer);state="develop";devStart=performance.now();devBusy=true;skipReq=false;ui();
@@ -912,35 +994,66 @@ $("big").onclick=()=>{
   developRun();
 };
 
-/* ---------- outside: coin in, curtain open ---------- */
-function enter(){
-  if(entering)return;entering=true;
+/* ---------- outside: coin first, then the start button, then the curtain ---------- */
+function insertCoin(){
+  if(entering||paid)return;paid=true;paidAt=performance.now();
   SFX.coin();startCam();
+  const sb=$("startBtn");sb.setAttribute("aria-disabled","false");sb.setAttribute("aria-label","開始鈕，按下去進去拍照");
+  $("startC").classList.remove("shake");$("scene").classList.add("paid");
+}
+function pressStart(){
+  if(entering)return;
+  if(!paid){   /* no coin yet: the button is grey, it shakes, the coin slot blinks faster */
+    SFX.nope();for(const el of[$("startC"),$("hint")]){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+    const rc=$("ringC");rc.classList.add("nudge");clearTimeout(pressStart.t);pressStart.t=setTimeout(()=>rc.classList.remove("nudge"),1400);
+    return;
+  }
+  SFX.press();enter(rm?0:Math.max(0,900-(performance.now()-paidAt)));   /* let the coin land first */
+}
+function enter(dl){
+  if(entering)return;entering=true;
   const inside=()=>{$("intro").hidden=true;$("booth").hidden=false;setMode(modeId);ui()};
   if(rm){inside();return}
-  $("scene").classList.add("go");
+  setTimeout(()=>$("scene").classList.add("go"),dl);
   let scale=1;
   setTimeout(()=>{
     const inner=$("introIn"),r=$("door").getBoundingClientRect(),b=inner.getBoundingClientRect();
     const cx=r.left+r.width/2,cy=r.top+r.height/2;scale=Math.max(innerWidth/r.width,innerHeight/r.height)*1.04;
     inner.style.transformOrigin=`${cx-b.left}px ${cy-b.top}px`;inner.classList.add("zoom");
     inner.style.transform=`translate(${innerWidth/2-cx}px,${innerHeight/2-cy}px) scale(${scale})`;
-  },1000);
+  },dl+380);
   setTimeout(()=>{
     const r=$("door").getBoundingClientRect();document.documentElement.style.setProperty("--fold",Math.max(40,48*r.width/152)+"px");
-    const cu=$("curtain");cu.hidden=false;inside();
+    const cu=$("curtain");cu.classList.remove("open","gone");cu.hidden=false;inside();
     requestAnimationFrame(()=>requestAnimationFrame(()=>{cu.classList.add("open");SFX.curtain()}));
-    setTimeout(()=>cu.classList.add("gone"),1250);
-    setTimeout(()=>{cu.hidden=true},1600);
-  },1900);
+    clearTimeout(enter.t1);clearTimeout(enter.t2);
+    enter.t1=setTimeout(()=>cu.classList.add("gone"),1250);
+    enter.t2=setTimeout(()=>{cu.hidden=true},1600);
+  },dl+1280);
 }
-for(const id of["coinSlot","startBtn"])$(id).addEventListener("click",enter);
+$("coinSlot").addEventListener("click",insertCoin);
+$("startBtn").addEventListener("click",pressStart);
+/* 3: back outside, ready for the next coin; the camera is switched off */
+function goOutside(){
+  if(state==="shooting"||state==="develop"||$("booth").hidden)return;
+  camGen++;clearTimeout(devTimer);SFX.motorStop();
+  if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}
+  if(cam!=="blocked")cam="idle";
+  state="live";shots=[];uploads=[];source=cam==="blocked"?"upload":"cam";
+  const cu=$("curtain");cu.hidden=true;cu.classList.remove("open","gone");
+  $("booth").hidden=true;
+  const sc=$("scene"),inner=$("introIn");sc.classList.remove("go","paid");inner.classList.remove("zoom");inner.style.transform="";inner.style.transformOrigin="";
+  paid=false;entering=false;const sb=$("startBtn");sb.setAttribute("aria-disabled","true");sb.setAttribute("aria-label","開始鈕（請先投幣）");
+  const it=$("intro");it.hidden=false;it.classList.remove("back");void it.offsetWidth;it.classList.add("back");
+  layoutScene(true);ui();SFX.curtain();$("coinSlot").focus({preventScroll:true});
+}
+$("backBtn").addEventListener("click",goOutside);
 
 /* ---------- draw everything ---------- */
 makeTextures();layoutScene();boothArt();applyLive();
 addEventListener("resize",()=>{clearTimeout(layoutScene.t);layoutScene.t=setTimeout(layoutScene,150)});
 setTimeout(makeCurtain,60);
-if(document.fonts)fontsReady().then(()=>{layoutScene(true);thumbCache={};if(!$("booth").hidden)drawThumbs()});
+if(document.fonts)fontsReady().then(()=>{layoutScene(true);thumbCache={};frameCache={};decoKey="";if(!$("booth").hidden){drawThumbs();fitStage()}});
 }
 </script>
 </body>
