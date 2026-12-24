@@ -4,7 +4,7 @@
 
 **彎道失誤**：彎道外側沒有護欄，先壓到草地（還能拉回來），再出去就卡進草叢、熄火、被追到。直路擦撞護欄不會立刻結束，但鬼會拉近，三次車毀。
 
-整個遊戲只有一個 `index.html`，Three.js 走 CDN（需要連網），沒有外部圖片和音檔。車內、路面、樹、鬼臉的材質都是開啟時用程式即時算出來的，後視鏡是真的往後拍的畫面。手機跑不動時會自動降低解析度。
+整個遊戲只有一個 `index.html`，Three.js 走 CDN（需要連網），沒有外部圖片。引擎、風聲、心跳是即時合成，鬼的叫聲等是真實錄音（見最後）。車內、路面、樹、鬼臉的材質都是開啟時用程式即時算出來的，後視鏡是真的往後拍的畫面。手機跑不動時會自動降低解析度。
 
 ## 在本機測試
 
@@ -22,3 +22,22 @@
 
 `index.html` 裡的 `CFG` 是所有難度參數，`LINES` 是小安的台詞池，都有中文註解。
 覺得太快就調低 `speed`；太難就調高 `grip`、`settle`、`grass`、`gap`；太簡單就調高 `ghostChase`、`wrongCall`。
+
+## 音效出處
+
+都來自 OpenGameArt，授權是 CC0（公有領域，可自由使用、修改、商用，不需標示）。剪短、混音後內嵌在 `index.html`。
+
+| 用途 | 作品 | 作者 |
+|---|---|---|
+| 撲臉尖叫（混音） | [Horror scream1](https://opengameart.org/content/horror-scream1) | Vinrax |
+| 撲臉尖叫（混音） | [High pitch scream sounds(2)](https://opengameart.org/content/high-pitch-scream-sounds2) | pauliuw |
+| 撲臉尖叫（混音） | [Female high-pitched scream SFX](https://opengameart.org/content/female-high-pitched-scream-sfx) | WuxiaScrub |
+| 撲臉尖叫（混音） | [Jumpscare sound](https://opengameart.org/content/jumpscare-sound) | Orcblood Finegold |
+| 吼叫、撲臉尖叫（混音） | [Big scary troll sounds](https://opengameart.org/content/big-scary-troll-sounds) | Darsycho |
+| 低吼 | [Monster snarls](https://opengameart.org/content/monster-snarls) | Darsycho |
+| 呻吟 | [Ghost Monster Voice Moaning & Growling](https://opengameart.org/content/ghost-monster-voice-moaning-growling) | qubodup |
+| 呼吸 | [Ghost breath](https://opengameart.org/content/ghost-breath) | qubodup |
+| 踩車頂重擊 | [Horror Hit Soundpack 1](https://opengameart.org/content/horror-hit-soundpack-1) | psychhead_ |
+| 壓迫低音 | [Horror SFX](https://opengameart.org/content/horror-sfx) | TinyWorlds |
+| 關節聲 | [Fleshy Bone Break/Snap SFX](https://opengameart.org/content/fleshy-bone-breaksnap-sfx)、[Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music |
+| 玻璃碎裂 | [Glass Break](https://opengameart.org/content/glass-break) | Till Behrend |
