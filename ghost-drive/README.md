@@ -1,6 +1,6 @@
 # 別回頭，往前開（第一階段 MVP）
 
-瀏覽器恐怖開車小遊戲。前方只看得到約兩秒的霧，副駕小安看地圖報彎，你負責打方向盤和煞車，開約 80 秒到天亮。
+瀏覽器恐怖開車小遊戲。前方只看得到約兩秒的霧，副駕小安看地圖報彎，你負責打方向盤和煞車，開約 80～90 秒到天亮。
 
 **彎道失誤**：彎道外側沒有護欄，先壓到草地（還能拉回來），再出去就卡進草叢、熄火、被追到。直路擦撞護欄不會立刻結束，但鬼會拉近，三次車毀。
 
@@ -37,7 +37,6 @@
 | 低吼 | [Monster snarls](https://opengameart.org/content/monster-snarls) | Darsycho |
 | 呻吟 | [Ghost Monster Voice Moaning & Growling](https://opengameart.org/content/ghost-monster-voice-moaning-growling) | qubodup |
 | 呼吸 | [Ghost breath](https://opengameart.org/content/ghost-breath) | qubodup |
-| 踩車頂重擊 | [Horror Hit Soundpack 1](https://opengameart.org/content/horror-hit-soundpack-1) | psychhead_ |
-| 壓迫低音 | [Horror SFX](https://opengameart.org/content/horror-sfx) | TinyWorlds |
+| 巨腳踩下重擊 | [Horror Hit Soundpack 1](https://opengameart.org/content/horror-hit-soundpack-1) | psychhead_ |
 | 關節聲 | [Fleshy Bone Break/Snap SFX](https://opengameart.org/content/fleshy-bone-breaksnap-sfx)、[Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music |
 | 玻璃碎裂 | [Glass Break](https://opengameart.org/content/glass-break) | Till Behrend |
