@@ -103,16 +103,19 @@ const CFG={
   settle:1.9,                 // 車身自動回正的力道；越大越好開
   slide:22,                   // 車子橫移快慢；越大越滑、越難
   sight:2,                    // 霧中能見度（秒）
-  gentle:[.18,.26],sharp:[.56,.72],ess:[.34,.44], // 彎有多急（每秒轉幾弧度）
-  gap:[2.5,1.7],              // 彎跟彎之間隔幾秒：開局 → 終點
+  gentle:[.25,.36],sharp:[.56,.72],ess:[.36,.5], // 彎有多急（每秒轉幾弧度）：緩彎、急彎、S 彎
+  hair:[.74,.86],tight:[.64,.78],chic:[.42,.58],twice:[.4,.54], // 髮夾彎（要踩煞車）、越彎越急、連三彎、同方向連兩彎
+  weather:1,                  // 天氣變化：1＝開，0＝永遠是乾的夜路
+  snake:[.2,.34],              // 彎跟彎之間的路扭多大；0＝筆直
+  gap:[1.9,1.15],             // 彎跟彎之間隔幾秒：開局 → 終點
   callLead:[2,2.8],           // 進彎前幾秒報路
   wrongCall:.12,              // 小安報錯／太晚報的機率
   brake:31,slowest:21,        // 煞車力道、煞到多慢
   grass:2.6,                  // 彎道外的草地多寬（公尺）；衝過去就卡進草叢被追到
   maxOff:3,                   // 直路擦撞護欄幾次車毀
-  ghostStart:80,ghostChase:[1.9,3.15], // 鬼的距離 0（抓到）～100、每秒自動拉近
+  ghostStart:80,ghostChase:[1.7,2.9], // 鬼的距離 0（抓到）～100、每秒自動拉近
   ghostOff:18,ghostWrong:8,ghostBrake:4,ghostGrass:6, // 擦撞／打反方向／煞車太久（每秒）／壓草地（每秒）拉近
-  curveGain:[5,9]            // 順利過彎拉遠多少（連續成功越多越高）
+  curveGain:[4.5,7.5]            // 順利過彎拉遠多少（連續成功越多越高）
 };
 /* <b>＝綠色方向詞，<em>＝紅色。D＝方向，O＝反方向（S 彎的第二彎） */
 const LINES={
@@ -120,6 +123,16 @@ const LINES={
   gentle:['前面緩<b>D</b>彎','等等緩<b>D</b>彎，慢慢來','緩緩往<b>D</b>，輕輕打就好','地圖說緩<b>D</b>彎','前面路往<b>D</b>邊彎，不急'],
   sharp:['<em>急<b>D</b>彎！！</em>','<em>急<b>D</b>彎！踩煞車！！</em>','<em>大急彎往<b>D</b>！<b>D</b>邊！！</em>','<em>往<b>D</b>打到底！急彎！！</em>'],
   ess:['S 彎！先<b>D</b>再<b>O</b>！','連續彎！<b>D</b>、然後<b>O</b>！','前面 S 彎，<b>D</b>完馬上<b>O</b>！'],
+  hair:['<em>髮夾彎往<b>D</b>！！踩煞車！！</em>','<em>超大彎往<b>D</b>！煞車煞車！！</em>','<em><b>D</b>邊髮夾彎！慢下來！！</em>'],
+  tight:['<em><b>D</b>彎！會越來越急！！</em>','<em>往<b>D</b>！它越彎越緊！！</em>'],
+  chic:['連三彎！<b>D</b>、<b>O</b>、<b>D</b>！','<em>左右亂扭！</em>先<b>D</b>再<b>O</b>再<b>D</b>！'],
+  twice:['<b>D</b>彎，後面還有一個<b>D</b>！','連兩個<b>D</b>彎！'],
+  again:['還有一個<b>D</b>！','還沒完！再<b>D</b>！'],
+  rain:['下雨了…我看不到路','雨刷！開雨刷！','怎麼突然下這麼大'],
+  storm:['打雷了…拜託不要','剛剛閃電的時候…後面那個是什麼'],
+  snow:['下雪？？台灣欸？？','雪越下越大了…','路都變白的了，線在哪'],
+  fog:['起霧了…什麼都看不到','霧好濃，你聽我的就好','我連車頭都快看不到了'],
+  clear:['雨停了…','終於看得到了'],
   straight:['直走！不要動！','好，直走直走直走','直直開，不要停！'],
   fix:['<em>不對！</em><b>D邊D邊！</b>','<em>地圖拿反了！</em>是<b>D邊</b>！','<em>我說錯了</em> <b>D</b>！<b>D</b>！'],
   late:['<em>啊！現在！<b>D</b>彎！！</em>','<em>忘記講！<b>D</b>邊！！</em>'],
@@ -162,22 +175,29 @@ const S={mode:'title',attempts:store.get('attempts',0)};
 const HEAD=60,N=CFG.goal+HEAD+900,RX=new Float32Array(N),RZ=new Float32Array(N),TH=new Float32Array(N),K=new Float32Array(N),OPEN=new Uint8Array(N); // OPEN＝這段沒有護欄，外面就是草叢
 let curves=[],calls=[];
 function makeRoad(){
-  const raw=new Float32Array(N);curves=[];calls=[];OPEN.fill(0);let s=HEAD+165,th=0,n=0,prevEnd=0;
+  const raw=new Float32Array(N);curves=[];calls=[];OPEN.fill(0);let last='',s=HEAD+165,th=0,n=0,prevEnd=0;
   while(s<CFG.goal+HEAD-60){
-    const p=(s-HEAD)/CFG.goal,v=lerp(CFG.speed[0],CFG.speed[1],p);let side=pick2(th);const r=Math.random();
-    let kind=n<2?'gentle':r<lerp(.22,.45,p)?'sharp':r<lerp(.34,.68,p)?'ess':'gentle';
-    const start=s;
-    for(const d of kind==='ess'?[side,-side]:[side]){const yr=lerp(CFG[kind][0],CFG[kind][1],clamp(p*.7+rnd(.3))),len=v*(kind==='sharp'?rnd(1.25,1.65):kind==='ess'?rnd(1.2,1.45):rnd(1.8,2.6));
-      curves.push({s0:s,s1:s+len,side:d,kind,rev:0});for(let i=s|0;i<s+len;i++)raw[i]=d*yr/v;OPEN.fill(1,Math.max(0,s-8|0),s+len+v*.8|0);th+=len*d*yr/v;s+=len+(kind==='ess'?v*.4:0)}
+    const p=(s-HEAD)/CFG.goal,v=lerp(CFG.speed[0],CFG.speed[1],p),q=clamp(p*.7+rnd(.3));
+    // 每種彎的出現機會：[開局, 終點]；後面的彎型要開一段才會出現，而且不會連續兩次一樣
+    const W={gentle:[1,.3],sharp:[.7,.9],ess:[.8,.8],twice:[.5,.7],tight:p>.1?[.4,.9]:0,chic:p>.16?[.3,1]:0,hair:p>.24?[.3,.9]:0};
+    let kind='gentle';if(n>1){let sum=0;const ks=Object.keys(W).filter(k=>W[k]&&k!==last);for(const k of ks)sum+=lerp(...W[k],p);let r=rnd(sum);for(const k of ks)if((r-=lerp(...W[k],p))<=0){kind=k;break}}last=kind;
+    const start=s,side=kind==='hair'&&Math.abs(th)>.2||Math.abs(th)>.75?-Math.sign(th):Math.random()<.5?-1:1; // 不讓路繞回自己身上
+    const dirs=kind==='ess'?[side,-side]:kind==='chic'?[side,-side,side]:kind==='twice'?[side,side]:[side],
+      dur={gentle:[1.9,2.8],sharp:[1.5,2],ess:[1.4,1.8],hair:[2.7,3.2],tight:[2.3,2.9],chic:[1.05,1.3],twice:[1.1,1.5]}[kind],rest={ess:.35,chic:.22,twice:.55}[kind]||0;
+    dirs.forEach((d,j)=>{const yr=lerp(CFG[kind][0],CFG[kind][1],q)*(kind==='twice'&&j?1.18:1),len=v*rnd(...dur);
+      curves.push({s0:s,s1:s+len,side:d,kind,part:j,again:j&&dirs[j-1]===d,rev:0});
+      for(let i=s|0;i<s+len;i++){const u=(i-s)/len,f=kind==='tight'?lerp(.28,1,clamp(u*1.35)):1;raw[i]=d*yr*f/v;th+=raw[i]}
+      OPEN.fill(1,Math.max(0,s-8|0),s+len+v*.5|0);s+=len+(j<dirs.length-1?v*rest:0)});
     let lie=0;if(n>=2&&Math.random()<CFG.wrongCall)lie=pick([1,1,2,3]); // 1＝報錯馬上改口 2＝真的報錯 3＝太晚報
-    calls.push({s:start,from:prevEnd-6,side,kind,lie,lead:lie===3?.8:lie===1?2.8:rnd(...CFG.callLead),st:0});
-    curves[curves.length-1].lie=lie;prevEnd=s;n++;
+    calls.push({s:start,from:prevEnd-v*.55,side,kind,lie,lead:lie===3?.8:lie===1?2.8:rnd(...CFG.callLead),st:0});
+    curves[curves.length-dirs.length].lie=lie;prevEnd=s;n++;
     const long=n>1&&Math.random()<.22;if(long)calls.push({s:s+4,from:s,side:0,kind:'straight',lie:0,lead:0,st:0});
-    s+=v*(at(CFG.gap,p)*rnd(.85,1.15)+(long?1.3:0))
+    const free=v*(at(CFG.gap,p)*rnd(.8,1.2)+(long?1:0));
+    if(!long){const a=at(CFG.snake,p)*rnd(.7,1.2)*(Math.random()<.5?-1:1)/v;for(let i=s|0;i<s+free;i++)raw[i]=a*Math.sin((i-s)/free*TAU)} // 中間的路也左右扭，喊「直走」的那段才是真的直
+    s+=free
   }
   let x=0,z=0,a=0;for(let i=0;i<N;i++){let k=0;for(let j=-10;j<=10;j++)k+=raw[clamp(i+j,0,N-1)];K[i]=k/21;a+=K[i];TH[i]=a;x+=Math.sin(a);z-=Math.cos(a);RX[i]=x;RZ[i]=z}
 }
-const pick2=th=>Math.abs(th)>.75?-Math.sign(th):Math.random()<.5?-1:1; // 不讓路繞回自己身上
 const P={x:0,z:0,th:0};
 function road(s,off=0){s=clamp(s,0,N-2);const i=s|0,f=s-i,th=lerp(TH[i],TH[i+1],f);P.x=lerp(RX[i],RX[i+1],f)+Math.cos(th)*off;P.z=lerp(RZ[i],RZ[i+1],f)+Math.sin(th)*off;P.th=th;return P}
 const curv=s=>K[clamp(s|0,0,N-1)];
@@ -186,7 +206,7 @@ const curv=s=>K[clamp(s|0,0,N-1)];
 const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:false,powerPreference:'high-performance'});
 renderer.autoClear=true;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(75,1,.04,260);cam.rotation.order='YXZ';scene.add(cam);
-const cNight=new T.Color(0x0c1418),cDawn=new T.Color(0xc98a78),tNight=new T.Color(0x020408),tDawn=new T.Color(0x3d5580),fogC=cNight.clone(),topC=tNight.clone();
+const cNight=new T.Color(0x0c1418),cMist=new T.Color(0x333c42),cBolt=new T.Color(0x8fa6c8),cDawn=new T.Color(0xc98a78),tNight=new T.Color(0x020408),tDawn=new T.Color(0x3d5580),fogC=cNight.clone(),topC=tNight.clone();
 scene.fog=new T.FogExp2(0x0b1519,.019);scene.fog.color=fogC;
 const hemi=new T.HemisphereLight(0x6f8fa8,0x0a0d08,.32);scene.add(hemi);
 const beam=new T.SpotLight(0xfff0d8,230,150,.6,.95,1.15);scene.add(beam,beam.target);
@@ -215,7 +235,10 @@ const roadTex=pix(RS,RS,(u,v)=>{const r=roadInfo(u,v);RI.push(r);let b=62+(r.gr-
   let R=b*1.02,G=b,B=b*.98;const w=r.edge*.86;R=lerp(R,196,w);G=lerp(G,194,w);B=lerp(B,184,w);const y=r.midL*.88;R=lerp(R,205,y);G=lerp(G,150,y);B=lerp(B,38,y);return[R,G,B]});
 const roadBump=pix(RS,RS,(u,v)=>{const r=RI[(Math.round(v*RS)*RS+Math.round(u*RS))];const h=128+(r.gr-.5)*150*(1-r.wet*.8)+(r.mid-.5)*60-r.crack*110-r.seam*50+(r.edge+r.midL)*22;return[h,clamp(.93-r.wet*.66-r.track*.06-(r.edge+r.midL)*.2,.2,1)*255,0]},false);
 RI.length=0;
-const roadM=new T.MeshStandardMaterial({map:roadTex,bumpMap:roadBump,bumpScale:.8,roughnessMap:roadBump,roughness:1,metalness:0});
+const wxU={snow:{value:0},wet:{value:0}};
+function wxMat(m,road){m.onBeforeCompile=s=>{s.uniforms.uSnow=wxU.snow;s.uniforms.uWet=wxU.wet;s.fragmentShader='uniform float uSnow,uWet;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  {float l=dot(diffuseColor.rgb,vec3(.33));float a=smoothstep(1.02-uSnow*1.05,1.25-uSnow*1.05,.55+l*1.6${road?'-.62*(exp(-pow((abs(vMapUv.x-.26)-.11)/.05,2.))+exp(-pow((abs(vMapUv.x-.74)-.11)/.05,2.)))':''});diffuseColor.rgb=mix(diffuseColor.rgb*(1.-uWet*.35),vec3(.4,.45,.52)*(.8+l),a*step(.01,uSnow));}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,roughnessFactor*.38,uWet);')};return m}
+const roadM=wxMat(new T.MeshStandardMaterial({map:roadTex,bumpMap:roadBump,bumpScale:.8,roughnessMap:roadBump,roughness:1,metalness:0}),1);
 const dirtTex=pix(256,256,(u,v)=>{const a=fbm(u,v,6,5),g=fbm(u+.4,v+.2,14,3),r=Math.random(),k=sst(.42,.6,a*.6+g*.4+(r-.5)*.2);return[lerp(66,40,k)+(r-.5)*46,lerp(58,48,k)+(r-.5)*46,lerp(46,26,k)+(r-.5)*34]});
 const HALF=4.8,SEG=92,STEP=2.5;
 /* 沿著路擠出一條剖面：路面、路肩、W 型護欄共用。prof＝[橫向, 高度] */
@@ -231,13 +254,13 @@ function ribbon(mat,prof,rail,vs=10){
     for(const k in g.attributes)g.attributes[k].needsUpdate=true};
   return m;
 }
-const railM=new T.MeshStandardMaterial({color:0x6d7476,roughness:.5,metalness:.55,side:T.DoubleSide,bumpMap:roadBump,bumpScale:.4}),dirtM=new T.MeshStandardMaterial({map:dirtTex,bumpMap:dirtTex,bumpScale:3,roughness:1});
+const railM=new T.MeshStandardMaterial({color:0x6d7476,roughness:.5,metalness:.55,side:T.DoubleSide,bumpMap:roadBump,bumpScale:.4}),dirtM=wxMat(new T.MeshStandardMaterial({map:dirtTex,bumpMap:dirtTex,bumpScale:3,roughness:1}));
 const wBeam=d=>[[5.52,.44],[5.46,.5],[5.44,.55],[5.53,.62],[5.53,.66],[5.44,.73],[5.46,.79],[5.52,.84]].map(q=>[q[0]*d,q[1]]);
 const ribbons=[ribbon(roadM,[[-HALF,.02],[-HALF*.5,.06],[0,.075],[HALF*.5,.06],[HALF,.02]]),
   ribbon(dirtM,[[-8.4,-.02],[-6.4,.02],[-HALF+.02,.018]],0,3.6),ribbon(dirtM,[[HALF-.02,.018],[6.4,.02],[8.4,-.02]],0,3.6),ribbon(railM,wBeam(-1),1),ribbon(railM,wBeam(1),1)];
 const grassTex=pix(256,256,(u,v)=>{const a=fbm(u,v,8,5),r=Math.random();return[30+a*34+(r-.5)*34,36+a*36+(r-.5)*36,18+a*18+(r-.5)*20]});
 grassTex.repeat.set(100,100);
-const ground=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshLambertMaterial({map:grassTex}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;scene.add(ground);
+const ground=new T.Mesh(new T.PlaneGeometry(500,500),wxMat(new T.MeshLambertMaterial({map:grassTex})));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;scene.add(ground);
 
 function merge(list){ // [geometry,color]
   let n=0;list=list.map(([g,c])=>{g=g.index?g.toNonIndexed():g;n+=g.attributes.position.count;return[g,new T.Color(c)]});
@@ -262,7 +285,7 @@ const boughTex=cardTex(256,256,(g,w,h)=>{g.lineCap='round';const br=(x,y,a,l,k)=
 const leafTex=cardTex(256,256,(g,w,h)=>{for(let i=0;i<230;i++){const a=rnd(TAU),r=Math.sqrt(rnd(1))*112,x=w/2+Math.cos(a)*r,y=h/2+Math.sin(a)*r,s=rnd(.5,1.25),z=rnd(8,17);if(i<40){g.strokeStyle='#40362a';g.lineWidth=2;g.beginPath();g.moveTo(w/2,h);g.quadraticCurveTo(w/2,h/2,x,y);g.stroke()}
   g.save();g.translate(x,y);g.rotate(rnd(TAU));g.fillStyle=`rgb(${58*s|0},${72*s|0},${34*s|0})`;g.beginPath();g.moveTo(-z,0);g.quadraticCurveTo(0,-z*.75,z,0);g.quadraticCurveTo(0,z*.75,-z,0);g.fill();g.strokeStyle=`rgba(${100*s|0},${112*s|0},${66*s|0},.7)`;g.lineWidth=1;g.beginPath();g.moveTo(-z,0);g.lineTo(z,0);g.stroke();g.restore()}});
 const bladeTex=cardTex(256,128,(g,w,h)=>{for(let i=0;i<95;i++){const x=rnd(8,w-8),l=rnd(35,118),b=rnd(-34,34),s=rnd(.5,1.2),dry=Math.random()<.35;g.fillStyle=dry?`rgb(${112*s|0},${98*s|0},${58*s|0})`:`rgb(${58*s|0},${74*s|0},${34*s|0})`;g.beginPath();g.moveTo(x-2.4,h);g.quadraticCurveTo(x+b*.25,h-l*.6,x+b,h-l);g.quadraticCurveTo(x+b*.35+3,h-l*.55,x+2.4,h);g.fill()}});
-const cardM=map=>new T.MeshLambertMaterial({map,alphaTest:.42,side:T.DoubleSide,vertexColors:true});
+const cardM=map=>wxMat(new T.MeshLambertMaterial({map,alphaTest:.42,side:T.DoubleSide,vertexColors:true}));
 const upN=(g,k=.75)=>{const n=g.attributes.normal,p=g.attributes.position;for(let i=0;i<n.count;i++){const v=V3(p.getX(i),p.getY(i)*.5,p.getZ(i)).normalize().multiplyScalar(1-k).add(V3(0,k,0)).normalize();n.setXYZ(i,v.x,v.y,v.z)}return g}; // 法線朝外上方，草木受光才柔和
 function growPine(){const L=[];for(let y=1.1;y<8.1;y+=.36){const r=(1-(y-1)/7.6)*2.15+.25,n=y>6.6?4:6;for(let i=0;i<n;i++){const a=i/n*TAU+y*2.1+rnd(-.3,.3),g=new T.PlaneGeometry(r,r*.85).translate(r/2,0,0).rotateX(-Math.PI/2+rnd(-.45,.45)).rotateZ(-rnd(.12,.42)).rotateY(a).translate(0,y+rnd(-.12,.12),0),s=lerp(.55,1.05,y/8)*rnd(.8,1.1);L.push([g,new T.Color(s,s,s)])}}
   L.push([new T.PlaneGeometry(.9,1.5).rotateZ(Math.PI/2).translate(0,8.2,0),'#fff']);return merge(L)}
@@ -314,13 +337,33 @@ function flyTick(dt,boom){
   flyM.instanceMatrix.needsUpdate=true;
 }
 
+/* 雨和雪：一盒跟著鏡頭走的粒子，位置全在顯示卡上算 */
+const wxBox=V3(18,10,34);
+function fall(count,line){const n=line?count*2:count,b=new Float32Array(n*3),e=new Float32Array(n);for(let i=0;i<count;i++){const q=[Math.random(),Math.random(),Math.random()];if(line){b.set(q,i*6);b.set(q,i*6+3);e[i*2+1]=1}else{b.set(q,i*3);e[i]=Math.random()}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(b,3));g.setAttribute('e',new T.BufferAttribute(e,1));
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{off:{value:V3()},box:{value:wxBox},c:{value:V3()},st:{value:V3()},k:{value:0},lt:{value:1},px:{value:1},fw:{value:V3()}},
+    vertexShader:`attribute float e;uniform vec3 off,box,c,st,fw;uniform float px,k,lt;varying float a;void main(){vec3 r=mod(position*box+off,box)-box*.5+fw*box.z*.36;${line?'r+=st*e;':''}vec4 m=viewMatrix*vec4(c+r,1.);float d=-m.z;float cone=smoothstep(.62,.12,length(m.xy+vec2(0.,.4))/max(d,.1));a=k*smoothstep(1.4,3.2,d)*exp(-d*.075)*(.12+cone*lt*1.5)${line?'':'*(.5+e*.7)'};gl_Position=projectionMatrix*m;${line?'':'gl_PointSize=clamp(px*(.035+e*.05)/max(d,.5),1.5,px*.02);'}}`,
+    fragmentShader:`varying float a;void main(){${line?'gl_FragColor=vec4(vec3(.62,.72,.82)*a*.8,1.);':'float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.85,.92,1.)*a*1.5*smoothstep(.5,.1,r),1.);'}}`});
+  const o=line?new T.LineSegments(g,m):new T.Points(g,m);o.frustumCulled=false;o.visible=false;scene.add(o);return o}
+const rainP=fall(900,true),snowP=fall(1300,false),wxO=[V3(),V3()];
+function weatherDraw(time,dt,hd,lit){
+  const sp=S.speed,fx=Math.sin(hd),fz=-Math.cos(hd);
+  [[rainP,S.rain,-11,2.2],[snowP,S.snow,-1.7,1.6]].forEach(([o,k,vy,wd],i)=>{o.visible=k>.02;if(!o.visible)return;const u=o.material.uniforms,vx=wd*Math.sin(time*.37+i)+(i?Math.sin(time*1.9)*.8:0),f=wxO[i];
+    f.x+=vx*dt;f.y+=vy*dt;f.z+=dt*.3;u.off.value.set(f.x-cam.position.x,f.y-cam.position.y,f.z-cam.position.z);for(const a of['x','y','z'])u.off.value[a]=((u.off.value[a]%wxBox[a])+wxBox[a])%wxBox[a];
+    u.c.value.copy(cam.position);u.fw.value.set(fx,0,fz);u.st.value.set(vx-fx*sp,vy,-fz*sp).multiplyScalar(-.013);u.k.value=k;u.lt.value=lit;u.px.value=rt.height});
+}
+
 /* 後製：先把車外的世界做速度模糊，再疊上清楚的車內，最後一起調光（光暈、底片色調、顆粒） */
 const RTO={type:T.HalfFloatType};
 let rt=new T.WebGLRenderTarget(4,4,RTO),rt2=new T.WebGLRenderTarget(4,4,{...RTO,samples:4}),rb1=new T.WebGLRenderTarget(4,4,{...RTO,depthBuffer:false}),rb2=new T.WebGLRenderTarget(4,4,{...RTO,depthBuffer:false}),rm=new T.WebGLRenderTarget(384,112,RTO);
 const VSH='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',HSH='float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}';
 const pass=(uniforms,f)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:VSH,fragmentShader:'varying vec2 v;'+HSH+f});
-const blurM=pass({t:{value:rt.texture},time:{value:0},bl:{value:0},vc:{value:new T.Vector2(.5,.58)}},`uniform sampler2D t;uniform float time,bl;uniform vec2 vc;
-  void main(){vec3 k=texture2D(t,v).rgb;if(bl>.004){vec2 q=v-vc;float r=dot(q,q);vec2 st=q*bl*smoothstep(.004,.16,r);float j=h(v*vec2(531.,277.)+time)*.8;for(int i=1;i<8;i++)k+=texture2D(t,v-st*(float(i)-j)/7.).rgb;k/=8.;}gl_FragColor=vec4(k,1.);}`);
+const blurM=pass({t:{value:rt.texture},time:{value:0},bl:{value:0},vc:{value:new T.Vector2(.5,.58)},rn:{value:0},sn:{value:0},wt:{value:0},wp:{value:0},as:{value:1},pa:{value:new T.Vector3()},pb:{value:new T.Vector3()}},`uniform sampler2D t;uniform float time,bl,rn,sn,wt,wp,as;uniform vec2 vc;uniform vec3 pa,pb;
+  const float A0=.06,A1=2.02;
+  float since(vec2 p,vec3 w){vec2 d=p-w.xy;d.x*=as;float r=length(d),u=(atan(d.y,d.x)-A0)/(A1-A0);if(r>w.z||u<0.||u>1.)return 1.;float f=acos(1.-2.*u)/6.2832;return min(fract(wt-f),fract(wt+f));}
+  vec3 drops(vec2 p,float sc,float dry,float sd){vec2 g=p*sc;g.y+=time*.05*sd;g.x+=h(vec2(floor(g.y),sd))*9.;vec2 id=floor(g);float a=h(id+sd),b=h(id+sd+7.3),c=h(id+sd+3.1);float cyc=fract(time*(.12+.2*b)+c);vec2 o=vec2(.3+.4*a,.32+.36*b-cyc*cyc*.22);vec2 q=g-id-o;q.y*=.82;float r=(.1+.2*b*b)*smoothstep(0.,.12,cyc)*(1.-cyc*.35);float on=step(c*.98,dry);float m=smoothstep(r,r*.72,length(q))*on;return vec3(q/r*m,m);}
+  void main(){vec2 vv=v,w=v;float wet=0.;if(rn+sn>.01){float s=min(since(v,pa),since(v,pb));if(wp<.5)s=1.;vec2 p=vec2(v.x*as,v.y);float amt=clamp(s*1.35-.04,0.,1.)*rn;vec3 d=drops(p,15.,amt,1.)+drops(p+3.7,30.,amt,2.)*.8+drops(p+9.1,58.,amt,3.)*.5;w-=d.xy*.05;wet=d.z;w+=(vec2(h(floor(p*170.)),h(floor(p*170.)+5.))-.5)*.012*amt;}
+  vec3 k=texture2D(t,w).rgb;if(bl>.004){vec2 q=v-vc;float r=dot(q,q);vec2 st=q*bl*smoothstep(.004,.16,r);float j=h(v*vec2(531.,277.)+time)*.8;for(int i=1;i<8;i++)k+=texture2D(t,w-st*(float(i)-j)/7.).rgb;k/=8.;}gl_FragColor=vec4(k,1.)+vec4(vec3(.05,.06,.07)*wet,0.);if(sn>.01){float s=min(since(vv,pa),since(vv,pb));float m=0.;for(int i=0;i<3;i++){float f=float(i);vec2 p=mat2(.8,.6,-.6,.8)*vec2(vv.x*as,vv.y)*(13.+f*9.)+f*5.3;p.x+=h(vec2(floor(p.y),f))*7.;vec2 id=floor(p);float a=h(id+f),b=h(id+4.),r=.08+.2*b*b;m=max(m,smoothstep(r,r*.35,length(p-id-.28-.44*vec2(a,b)))*step(h(id+9.)*1.5,s*1.7*sn));}gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.11,.125,.145),m*.8);}}`);
 const bloomM=pass({t:{value:null},d:{value:new T.Vector2()},th:{value:0}},`uniform sampler2D t;uniform vec2 d;uniform float th;
   void main(){vec3 k=vec3(0.);float w=0.;for(int i=-5;i<=5;i++){float g=exp(-float(i*i)/9.);vec3 c=min(texture2D(t,v+d*float(i)).rgb,vec3(12.));c*=smoothstep(th,th+.8+.001,max(c.r,max(c.g,c.b))+(th==0.?9.:0.));k+=c*g;w+=g;}gl_FragColor=vec4(k/w,1.);}`);
 const post=pass({t:{value:rt2.texture},b:{value:rb2.texture},time:{value:0},ab:{value:.0025},gl:{value:0},fl:{value:0},red:{value:0},ex:{value:1}},`uniform sampler2D t,b;uniform float time,ab,gl,fl,red,ex;
@@ -488,6 +531,12 @@ const fill=new T.PointLight(0x8fa9c4,.05,2.2,1);fill.position.set(.35,.25,-.75);
 const lampL=new T.PointLight(0xffa850,0,34,1.5);scene.add(lampL); // 跟著最近的路燈跑，光會真的掃進車內
 car.traverse(o=>{if(!o.isLight)o.layers.set(2)});scene.traverse(o=>{if(o.isLight)o.layers.enableAll()}); // 光要同時照到車外、車內、後視鏡
 
+// 雨刷：3D 的桿子，跟玻璃水滴用同一個角度
+const WP=[[-.3,.5],[.34,.5]],wipers=WP.map(([x])=>{const g=new T.Group();g.position.set(x,-.235,-.79);const b=new T.MeshStandardMaterial({color:0x08080a,roughness:.6});part(box(.5,.007,.006,.25,0,0),b,0,0,0,0,0,0,g);part(box(.3,.011,.01,.15,.004,.004),b,0,0,0,0,0,0,g);car.add(g);g.traverse(o=>o.layers.set(2));return g}),wv=V3();
+let wipeT=0;
+function wiperDraw(dt){const need=Math.max(S.rain,S.snow*.7);if(need>.06||wipeT%1>.02)wipeT+=dt/(need>.06?lerp(1.7,.95,need):1.2);else wipeT=0;
+  const an=.06+1.96*(.5-.5*Math.cos(wipeT*TAU));wipers.forEach(g=>g.rotation.z=an);if(need>.06&&(wipeT*2|0)!==S.wipeN){S.wipeN=wipeT*2|0;if(S.mode==='run')A.noise(.16,520,.07,'bandpass')}
+  const u=blurM.uniforms;u.rn.value=S.rain;u.sn.value=S.snow;u.wt.value=wipeT%1;u.wp.value=1;u.as.value=W/H;WP.forEach(([x,l],i)=>{const o=i?u.pb.value:u.pa.value;wv.set(x,-.235,-.79).applyMatrix4(car.matrixWorld).project(cam);const px=wv.x*.5+.5,py=wv.y*.5+.5;wv.set(x,-.235+l,-.79).applyMatrix4(car.matrixWorld).project(cam);o.set(px,py,Math.abs(wv.y*.5+.5-py))})}
 const FOV=()=>portrait?78:58,PITCH=()=>portrait?-.045:-.06;
 function layout(){
   W=innerWidth;H=innerHeight;portrait=H>W*1.05;
@@ -506,14 +555,17 @@ const A={ctx:null,on:store.get('sound',1)===1,
     this.eo=[1,1.51,.5].map((k,i)=>{const o=c.createOscillator();o.type=i===2?'square':'sawtooth';o.k=k;o.frequency.value=48*k;o.connect(this.eg);o.start();return o});
     this.wg=c.createGain();this.wg.gain.value=0;this.wf=c.createBiquadFilter();this.wf.type='bandpass';this.wf.frequency.value=500;this.wf.Q.value=.6;const w=c.createBufferSource();w.buffer=n;w.loop=true;w.connect(this.wf).connect(this.wg).connect(this.out);w.start();
     this.bg=c.createGain();this.bg.gain.value=0;this.bo=c.createBiquadFilter();this.bo.type='bandpass';this.bo.Q.value=14;const bn=c.createBufferSource();bn.buffer=n;bn.loop=true;bn.connect(this.bo).connect(this.bg);const bs=c.createOscillator(),bv=c.createGain();bs.type='sawtooth';bs.frequency.value=1180;bv.gain.value=.12;bs.connect(bv).connect(this.bg);bs.start();this.bg.connect(this.out);bn.start(); // 煞車聲
+    {const mk=(ty,f,q)=>{const g=c.createGain(),b=c.createBiquadFilter(),s=c.createBufferSource();g.gain.value=0;b.type=ty;b.frequency.value=f;b.Q.value=q;s.buffer=n;s.loop=true;s.connect(b).connect(g).connect(this.out);s.start(0,Math.random());return g};this.r1=mk('highpass',2600,.4);this.r2=mk('bandpass',750,.5);this.sn=mk('bandpass',420,3)}
     this.dg=c.createGain();this.dg.gain.value=0;for(const f of[61,64.8,122.9]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(this.dg);o.start()}this.dg.connect(this.out)},
   set(on){this.on=on;store.set('sound',on?1:0);if(this.out)this.out.gain.value=on?.85:0},
   tick(run){if(!this.ctx)return;const n=this.ctx.currentTime,v=S.speed/50;this.eo.forEach(o=>o.frequency.setTargetAtTime((42+v*88+Math.sin(S.t*9)*1.2)*o.k,n,.06));
     this.ef.frequency.setTargetAtTime(170+v*620,n,.1);this.eg.gain.setTargetAtTime(run?.1+v*.05:0,n,.08);this.wg.gain.setTargetAtTime(run?v*v*.26+Math.abs(S.w)*.04+(S.inGrass?.4:0):0,n,.1);this.wf.frequency.setTargetAtTime(350+v*700,n,.1);
     const skid=clamp((Math.abs(S.w)*Math.abs(curv(S.s))*S.speed-.3)*.4,0,.12);this.bg.gain.setTargetAtTime(run?Math.max(skid,S.braking&&S.speed>CFG.slowest+1?.13:0):0,n,.05);this.bo.frequency.setTargetAtTime(700+v*900+rnd(-60,60),n,.05);
+    this.r1.gain.setTargetAtTime(run?S.rain*.15:0,n,.15);this.r2.gain.setTargetAtTime(run?S.rain*.2:0,n,.15);this.sn.gain.setTargetAtTime(run?S.snow*(.4+.2*Math.sin(S.t*.9)):0,n,.3);
     this.dg.gain.setTargetAtTime(run&&S.showGhost?(1-S.gap/100)*.16:0,n,.3)},
   tone(f,f2,dur,type='sine',vol=.3,at=0){if(!this.ctx)return;const c=this.ctx,n=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+dur);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(g).connect(this.out);o.start(n);o.stop(n+dur+.02)},
   noise(dur,freq,vol,type='lowpass',at=0){if(!this.ctx)return;const c=this.ctx,n=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;s.loop=true;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);s.connect(f).connect(g).connect(this.out);s.start(n,rnd(1));s.stop(n+dur+.02)},
+  thunder(at){this.noise(2.6,170,.95,'lowpass',at);this.noise(1.3,420,.4,'lowpass',at+.05);this.tone(52,24,1.8,'sine',.35,at)},
   heart(v){this.tone(68,38,.13,'sine',v);this.tone(58,34,.15,'sine',v*.75,.17)},
   talk(n,loud){for(let i=0;i<Math.min(n,9);i++){const f=rnd(430,620)*(loud?1.35:1);this.tone(f,f*rnd(.85,1.25),.055,'square',loud?.09:.05,i*.068)}},
   crash(){this.noise(.55,900,.9);this.noise(.8,4200,.35,'highpass',.03);this.tone(130,30,.4,'triangle',.7);for(let i=0;i<7;i++)this.tone(rnd(2200,5200),rnd(1800,4000),.12,'sine',.07,rnd(.04,.45))},
@@ -547,14 +599,14 @@ function navigate(){
   const c=calls[S.ci];if(!c)return;const eta=(c.s-S.s)/Math.max(S.speed,12),v=c.lie===1||c.lie===2?-c.side:c.side;
   if(!c.st&&S.s>=c.from&&eta<=c.lead){c.st=1;
     if(c.kind==='straight')say(pick(LINES.straight),{hold:1.8,lock:1});
-    else{say(c.lie===3?put(pick(LINES.late),v):put(pick(LINES[c.kind]),v),{shout:c.kind==='sharp'||c.lie===3,hold:2.6,lock:c.lie===1?.9:2.2});pointTo(v,2)}}
+    else{say(c.lie===3?put(pick(LINES.late),v):put(pick(LINES[c.kind]),v),{shout:'sharp hair tight'.includes(c.kind)||c.lie===3,hold:2.6,lock:c.lie===1?.9:2.2});pointTo(v,2)}}
   if(c.st===1&&c.lie===1&&eta<c.lead-1){c.st=2;S.capLock=0;say(put(pick(LINES.fix),c.side),{shout:true,hold:2,lock:1.8});pointTo(c.side,1.8)}
   if(S.s>c.s)S.ci++;
 }
 function watchCurve(d,dt){
   const c=curves[S.cu];if(!c)return;
   if(S.s>c.s0+4&&S.s<c.s1-6){
-    if(!c.in){c.in=true;c.off=S.off;const b=curves[S.cu-1];if(c.kind==='ess'&&b&&b.kind==='ess'&&b.side===-c.side&&c.s0-b.s1<30){say(put(pick(LINES.then),c.side),{hold:1.1,lock:.7});pointTo(c.side,1)}}
+    if(!c.in){c.in=true;c.off=S.off;if(c.part){say(put(pick(c.again?LINES.again:LINES.then),c.side),{hold:.9,lock:.5});pointTo(c.side,1)}}
     if(d===-c.side&&S.n*c.side<1.2){c.rev+=dt;if(c.rev>.45&&!c.bad){c.bad=true;S.gap-=CFG.ghostWrong;S.streak=0;S.capLock=0;say(pick(c.lie===2?LINES.lied:LINES.wrong),{shout:true,hold:1,lock:.7})}}}
   if(S.s>=c.s1){S.cu++;S.passed++;
     if(c.in&&c.off===S.off&&!c.bad&&S.inv<=0){S.streak++;S.gap=Math.min(100,S.gap+at(CFG.curveGain,clamp(S.streak/6)));if(Math.random()<.4)say(pick(LINES.good),{soft:true,hold:1.1})}}
@@ -610,6 +662,8 @@ function resetWorld(){
   makeRoad();cracks=[];flies.forEach(f=>{f.b=0;f.z=5});sparks.visible=false;spT=0;
   Object.assign(S,{t:0,modeT:0,s:HEAD,n:0,phi:0,w:0,speed:0,gap:CFG.ghostStart,minGap:100,off:0,streak:0,inv:0,shake:0,flash:0,glitch:0,ci:0,cu:0,braking:false,brakeT:0,nag:0,
     capLock:0,talk:5,stage:0,beatT:0,beat:0,point:0,cup:0,showGhost:false,sway:0,swayV:0,kick:0,hop:0,hopV:0,bumpT:1,inGrass:false,leaves:null,boom:false,passed:0,dawnSaid:0,steered:false,taught:0,said:0,st:0,win:false,cause:'',paused:false});
+  S.rain=S.snow=S.fogw=S.storm=S.accum=S.bolt=0;S.boltT=3;S.wxi=0;S.wx=[];
+  if(CFG.weather){let a=.07,prev='';while(a<.86){const k=pick(['rain','storm','snow','fog','fog','rain','snow'].filter(q=>q!==prev&&!(prev==='storm'&&q==='rain')&&!(prev==='rain'&&q==='storm')));S.wx.push({at:a,k});prev=k;a+=rnd(.13,.2);if(Math.random()<.35&&a<.8){S.wx.push({at:a,k:'clear'});a+=rnd(.04,.07)}}S.wx.push({at:.88,k:'clear',mute:1})}
   strips.forEach(x=>x.reset());lamps.forEach((l,i)=>{l.s=HEAD-18+i*26;putLamp(l)});
   $('cap').className='';$('scare').style.display=$('snow').style.display='none';drawGlass();
 }
@@ -675,7 +729,7 @@ function step(dt){
   if(d&&!S.steered&&S.t>.4){S.steered=true;S.padT=S.t}if(S.t>6||(S.steered&&S.t-S.padT>1.6))hidePads();
   const k=curv(S.s),help=S.inv>0?.25:1,need=S.speed*k*help;let give=S.w*CFG.grip*clamp(S.speed/20);
   if(need*give>0&&Math.abs(need)>.04&&Math.abs(give)>Math.abs(need))give=need+(give-need)*.35; // 方向打對時幫忙收一點，不會一下就切太內
-  const vl=CFG.slide*clamp(S.speed/28,.5,1.12);
+  const vl=CFG.slide*clamp(S.speed/28,.5,1.12)*(1+S.rain*.08+S.accum*.14); // 雨雪路會滑一點
   S.phi+=(give-need-CFG.settle*S.phi)*dt;let dn=vl*Math.sin(S.phi);
   const open=OPEN[S.s|0],an=Math.abs(S.n),wasGrass=S.inGrass;S.inGrass=an>4.4&&S.inv<=0;S.grassT=S.inGrass?(S.grassT||0)+dt:0;
   if(S.inGrass){ // 壓到草地：狂抖、減速，還有機會拉回來
@@ -688,6 +742,10 @@ function step(dt){
   else if(an>4.4+CFG.grass||S.grassT>1.1)return crashBush();
   if(!S.taught&&S.t>1.6){S.taught=1;say(LINES.teach[0],{soft:true,hold:2.4,lock:1.4})}
   navigate();watchCurve(d,dt);
+  // 天氣
+  while(S.wx[S.wxi]&&p>=S.wx[S.wxi].at){const w=S.wx[S.wxi++],was=S.sky;S.sky=w.k;if(!w.mute&&(w.k!=='clear'||was==='rain'||was==='storm'))say(pick(LINES[w.k]),{soft:true,hold:1.5})}
+  {const k=S.wxi?S.sky:'clear',go=(n,v,r)=>S[n]+=clamp(v-S[n],-dt*r,dt*r);go('rain',k==='rain'?.75:k==='storm'?1:0,.4);go('snow',k==='snow'?1:0,.35);go('fogw',k==='fog'?1:0,.35);go('storm',k==='storm'?1:0,.5);go('accum',k==='snow'?1:0,k==='snow'?.16:.09)}
+  if(S.storm>.5&&(S.boltT-=dt)<0){S.boltT=rnd(4,8);S.bolt=1;A.thunder(rnd(.25,.9))}S.bolt=Math.max(0,S.bolt-dt*2.2);
   // 鬼
   S.gap-=at(CFG.ghostChase)*dt;if(S.gap<=0){S.gap=0;return die('caught')}S.minGap=Math.min(S.minGap,S.gap);
   const st=S.gap>66?0:S.gap>33?1:2;if(st>S.stage)say(pick(st===2?LINES.near:LINES.face),{shout:st===2,hold:1.6});S.stage=st;
@@ -716,7 +774,8 @@ function draw(time,dt){
   sky.position.copy(cam.position);ground.position.set(Math.round(cx/5)*5,-.05,Math.round(cz/5)*5);
   ribbons.forEach(r=>r.lay());
   const lit=S.mode==='intro'?(S.modeT<1.2?0:.4):stuck?(S.mode==='stuck'&&(S.modeT<.5||S.modeT>1.12&&S.modeT<1.8)?1:S.modeT<1.9?(Math.sin(time*31)*Math.sin(time*13)>.1?.7:.08):.14):S.mode==='scare'?(S.modeT<.05?1:.04):1,dk=S.mode==='title'?0:clamp((prog()-.78)/.22),k2=dk*dk;
-  fogC.copy(cNight).lerp(cDawn,k2);topC.copy(tNight).lerp(tDawn,k2);scene.fog.density=lerp(1.85/(CFG.sight*(S.mode==='title'?27:lerp(CFG.speed[0],CFG.speed[1],prog()))),.013,k2);hemi.intensity=lerp(.5,1.9,k2);beam.intensity=230*lit*lerp(1,.4,k2);
+  fogC.copy(cNight).lerp(cDawn,k2);topC.copy(tNight).lerp(tDawn,k2);scene.fog.density=lerp(1.85/(CFG.sight*(S.mode==='title'?27:lerp(CFG.speed[0],CFG.speed[1],prog()))),.013,k2);{const bz=S.bolt>0?(S.bolt>.82||S.bolt<.62&&S.bolt>.45?1:.25)*S.bolt*(calm?.25:1):0,fg=S.fogw||0;scene.fog.density*=1+fg*1.7+S.rain*.2+S.snow*.4;fogC.lerp(cMist,(fg*.8+S.snow*.45+S.rain*.12)*(1-k2*.6));if(bz){fogC.lerp(cBolt,bz*.55);topC.lerp(cBolt,bz*.6)}wxU.snow.value=S.accum;wxU.wet.value=S.rain;hemi.intensity=lerp(.5,1.9,k2)+bz*5}beam.intensity=230*lit*lerp(1,.4,k2);
+  weatherDraw(time,dt,hd,lit);
   const far=S.mode==='title'?110:at(CFG.speed)*3.6;let nl=lamps[0],nd=99;for(const l of lamps){const q=l.s-S.s;l.gl.material.opacity=clamp(1.15-q/far)*lerp(.8,.3,k2);l.pool.visible=q<75;if(Math.abs(q-1)<nd){nd=Math.abs(q-1);nl=l}}
   nl.head.getWorldPosition(lampL.position);lampL.intensity=70*sst(13,8,nd)*lerp(1,.2,k2)*(S.mode==='intro'&&S.modeT<1.2?0:1);
   flyTick(S.paused?0:dt,S.boom&&S.mode==='stuck');
@@ -726,7 +785,7 @@ function draw(time,dt){
   needles[0].rotation.z=Math.PI*(.75-1.5*clamp(S.speed*3.6/240+(run?rnd(-.004,.004):0)));needles[1].rotation.z=Math.PI*(.75-1.5*clamp(S.mode==='title'||S.speed<.5&&stuck?0:.12+(S.speed%13)/13*.35+vk*.25+rnd(-.004,.004)));
   const on=S.point>0?1:0;S.pk=lerp(S.pk||0,on,Math.min(1,dt*13));passG.visible=passA.visible=S.pk>.02;const pd=S.pdir||-1,bx=portrait?.13:.25;
   passG.position.set(lerp(.5,bx+(pd>0?.03:0),S.pk),lerp(-.75,portrait?-.185:-.17,S.pk)+Math.sin(time*19)*.006*S.pk,lerp(-.35,-.56,S.pk));passG.rotation.set(0,pd<0?1.25:-1.2,0);passG.rotateX(.08+Math.sin(time*19)*.06);
-  car.updateWorldMatrix(true,true);setArm(arms[0],grips[0].children[0],-.36,-.78,.12);setArm(arms[1],grips[1].children[0],.3,-.8,.12);if(passG.visible)setArm(passA,passH,pd<0?.62:.4,pd<0?-.42:-.62,pd<0?-.28:-.2);
+  car.updateWorldMatrix(true,true);wiperDraw(S.paused||S.mode==='scare'?0:dt);setArm(arms[0],grips[0].children[0],-.36,-.78,.12);setArm(arms[1],grips[1].children[0],.3,-.8,.12);if(passG.visible)setArm(passA,passH,pd<0?.62:.4,pd<0?-.42:-.62,pd<0?-.28:-.2);
   if(S.off&&S.cup<2){S.cup+=dt*4}cup.rotation.z=S.off?-clamp(S.cup-1)*1.35:S.sway*.18*mo;cup.position.x=.155-S.sway*.02*mo;cup.position.y=-.212+(S.off?clamp(S.cup-1)*.022:Math.abs(hop)*.05);
   const bt=run?S.beat*clamp((75-S.gap)/60):0;dashL.intensity=(S.mode==='intro'&&S.modeT<1.2?.03:.11)+bt*.3;dashL2.intensity=.07+bt*.2;wsM.color.setScalar(.2+.5*sst(13,4,nd)+.35*lit*(cracks.length?.7:.25)+k2*.4);
   drawGauges(Math.max(0,(1-prog())*CFG.goal/1000).toFixed(1));
