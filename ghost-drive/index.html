@@ -558,6 +558,16 @@ const soles=[-1,1].map(d=>{const h=new T.Mesh(footG,soleM);h.rotation.order='ZXY
 
 // 撞進草叢後，從天上踩到車頭前面的那隻腳
 const stomp=new T.Group();stomp.visible=false;scene.add(stomp);{const dim=pale.clone(),f=new T.Mesh(footG,dim),s=new T.Mesh(shinG,dim);dim.color.set(0x3a3c37);dim.emissive.set(0);f.scale.setScalar(1.7);s.position.set(0,.95,.2);s.scale.set(1.9,9,1.9);s.rotation.x=.12;stomp.add(f,s)}
+/* 車子後半：只有被抓、轉頭看的時候才畫 */
+const back=new T.Group();back.visible=false;car.add(back);{const seat=sm(0x26282d,.95,{bumpMap:clothB,bumpScale:1.6}),B=(g,m,...a)=>part(g,m,a[0],a[1],a[2],a[3]||0,a[4]||0,a[5]||0,back);
+  for(const x of[.78]){B(rbox(.5,.62,.13,.07),seat,x,-.33,.46,-.16);B(rbox(.27,.17,.09,.05),seat,x,.1,.53,-.1);for(const d of[-.06,.06])B(new T.CylinderGeometry(.006,.006,.12,8),chrome,x+d,0,.51)}
+  B(rbox(.5,.14,.5,.05),seat,.78,-.62,.12);B(rbox(1.62,.64,.16,.07),seat,.36,-.34,1.42,-.2);B(rbox(1.62,.18,.56,.05),seat,.36,-.64,1.1);for(const x of[-.08,.8])B(rbox(.27,.16,.09,.05),seat,x,.05,1.5,-.12);
+  for(const x of[.18,.56])B(box(.05,.62,.006),hard,x,-.32,1.325,-.2);
+  B(box(1.84,.04,3.1),vinyl,.36,-.84,.5);B(box(1.8,.03,.9),liner,.36,.37,1.5);B(box(1.7,.03,.42),vinyl,.36,-.04,1.72);B(box(1.84,.8,.05),vinyl,.36,-.45,1.9);B(box(1.8,.06,.06),liner,.36,.34,1.86);
+  for(const x of[-.53,1.25]){B(box(.05,.66,1.5),vinyl,x,-.53,1.15);B(box(.07,.05,1.5),liner,x,.34,1.15);B(box(.08,.6,.16),liner,x,.1,1.72,-.35)}
+}
+const cabL=new T.PointLight(0x8fa8d6,0,3.2,1.4);cabL.position.set(.42,.24,.3);car.add(cabL);
+const frontF=part(new T.PlaneGeometry(.52,.65),new T.MeshBasicMaterial({map:faceTex,transparent:true,fog:false}),0,0,-.6);frontF.visible=false;
 const winF=part(new T.PlaneGeometry(.52,.65),new T.MeshBasicMaterial({map:faceTex,transparent:true}),-.8,-.03,-.36);winF.visible=false;
 
 
@@ -587,7 +597,7 @@ const WP=[[-.3,.5],[.34,.5]],wipers=WP.map(([x])=>{const g=new T.Group();g.posit
 let wipeT=0;
 function wiperDraw(dt){const need=Math.max(S.rain,S.snow*.7);if(need>.06||wipeT%1>.02)wipeT+=dt/(need>.06?lerp(1.7,.95,need):1.2);else wipeT=0;
   const an=.06+1.96*(.5-.5*Math.cos(wipeT*TAU));wipers.forEach(g=>g.rotation.z=an);if(need>.06&&(wipeT*2|0)!==S.wipeN){S.wipeN=wipeT*2|0;if(S.mode==='run')A.noise(.16,520,.07,'bandpass')}
-  const u=blurM.uniforms;u.rn.value=S.rain;u.sn.value=S.snow;u.wt.value=wipeT%1;u.wp.value=1;u.as.value=W/H;WP.forEach(([x,l],i)=>{const o=i?u.pb.value:u.pa.value;wv.set(x,-.235,-.79).applyMatrix4(car.matrixWorld).project(cam);const px=wv.x*.5+.5,py=wv.y*.5+.5;wv.set(x,-.235+l,-.79).applyMatrix4(car.matrixWorld).project(cam);o.set(px,py,Math.abs(wv.y*.5+.5-py))})}
+  const u=blurM.uniforms;u.rn.value=S.rain;u.sn.value=S.snow;u.wt.value=wipeT%1;u.wp.value=S.mode==='scare'&&Math.abs(headTurn(S.modeT))>.5?0:1;u.as.value=W/H;WP.forEach(([x,l],i)=>{const o=i?u.pb.value:u.pa.value;wv.set(x,-.235,-.79).applyMatrix4(car.matrixWorld).project(cam);const px=wv.x*.5+.5,py=wv.y*.5+.5;wv.set(x,-.235+l,-.79).applyMatrix4(car.matrixWorld).project(cam);o.set(px,py,Math.abs(wv.y*.5+.5-py))})}
 const FOV=()=>portrait?78:58,PITCH=()=>portrait?-.045:-.06;
 function layout(){
   W=innerWidth;H=innerHeight;portrait=H>W*1.05;
@@ -680,10 +690,8 @@ function stuckStep(dt){
   const T=S.modeT,ev=(n,at,f)=>{if(S.ev===n&&T>at){S.ev++;S.capLock=0;f()}};if(T<dt*1.5)A.play('glass',.6);
   ev(0,.95,()=>{S.showGhost=false;A.starter();say(pick(LINES.stuck),{soft:true,hold:.85})});
   ev(1,1.27,()=>{A.stomp(1);A.play('boom',.8);A.play('roar',.7,.7);S.shake=1;S.hopV=-2.2});
-  ev(2,1.85,()=>{say(pick(LINES.gone),{soft:true,hold:.9})});
-  ev(3,2.35,()=>{A.play('bone1',.8,.8,0,-.7);A.play('breath',1.1,1.1,0,-.7);A.heart(.8)});
-  ev(4,3.2,()=>{A.hush(.04);$('cap').className=''});
-  if(T>3.65)die('bush');
+  ev(2,1.5,()=>{say(pick(LINES.gone),{soft:true,hold:.6})});
+  if(T>2.08)die('bush');
 }
 
 /* ---------- 操作 ---------- */
@@ -740,15 +748,27 @@ function go(){
   $('pl').classList.add('on');$('pr').classList.add('on');$('pb').style.display='grid';
 }
 /* 被追到：畫面定格、熄燈、全靜一拍 → 臉直接炸滿螢幕 → 斷訊。草叢那次已經靜過一拍，直接炸 */
-const JUMP=.6,CUT=1.15,buzz=p=>{if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
-function die(cause){if(S.mode!=='run'&&S.mode!=='stuck')return;S.mode='scare';S.modeT=cause==='bush'?JUMP:0;S.ev=cause==='bush'?1:0;S.cause=cause;S.paused=false;$('cap').className='';hidePads();$('pb').style.display='none'}
+/* 被抓到的四種演出，隨機、不連續重複。y＝轉頭的時間點 [秒, 角度]（正＝左），j＝第幾秒炸臉，s＝引你去看的聲音 [秒, 音效, 左右] */
+const JUMPS={
+  window:{y:[[.12,0],[.38,1.12]],j:1,s:[[.05,'bone1',-.9]]},                                                  // 看車窗，臉就在那，等一拍
+  look:{y:[[.15,0],[.42,1.08],[.78,1.08],[1.16,-1],[1.56,-1],[1.78,0]],j:1.86,s:[[.08,'bone1',-.9],[.72,'bone2',.9]]}, // 左看右看都沒有，從擋風玻璃出來
+  back:{y:[[.2,0],[.66,-2.6],[1.4,-2.6],[1.7,0]],j:1.76,s:[[.1,'breath',.5]]},                                 // 回頭看後座沒有，轉回正面
+  beat:{y:[[0,0]],j:.6,s:[]}                                                                                   // 原地頓一拍
+};
+let jumpLast='',jumpForce='';
+const headTurn=T=>{const y=JUMPS[S.jv].y;let a=y[0];if(T<=a[0])return a[1];for(const b of y){if(T<b[0]){const u=(T-a[0])/(b[0]-a[0]);return lerp(a[1],b[1],u*u*(3-2*u))}a=b}return a[1]};
+const CUT=1.15,buzz=p=>{if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+function die(cause){if(S.mode!=='run'&&S.mode!=='stuck')return;S.mode='scare';S.modeT=S.ev=S.js=0;S.cause=cause;S.paused=false;$('cap').className='';hidePads();$('pb').style.display='none';
+  S.jv=jumpLast=jumpForce||pick((calm?['window','beat']:Object.keys(JUMPS)).filter(k=>k!==jumpLast));S.J=JUMPS[S.jv].j}
 function scareStep(dt){
   S.speed=S.point=S.shake=0;
-  const T=S.modeT,ev=(n,at,f)=>{if(S.ev===n&&T>=at){S.ev++;f()}};
+  const T=S.modeT,J=S.J,ss=JUMPS[S.jv].s,ev=(n,at,f)=>{if(S.ev===n&&T>=at){S.ev++;f()}};
   ev(0,0,()=>{S.showGhost=false;S.hop=S.hopV=S.swayV=S.glitch=S.flash=0;A.hush(.03)});
-  ev(1,JUMP,()=>{A.hush(.01);A.scare();$('scare').style.display='block';buzz([120,30,400])});
-  ev(2,JUMP+CUT,()=>A.hush(.01));
-  if(T>JUMP+CUT+.45)finish(false);
+  if(ss[S.js]&&T>=ss[S.js][0]&&T<J-.2){const q=ss[S.js++];A.play(q[1],.75,.85,0,q[2])}
+  ev(1,J-.14,()=>A.hush(.03)); // 炸之前全靜
+  ev(2,J,()=>{A.hush(.01);A.scare();$('scare').style.display='block';buzz([120,30,400])});
+  ev(3,J+CUT,()=>A.hush(.01));
+  if(T>J+CUT+.45)finish(false);
 }
 const hidePads=()=>{$('pl').classList.remove('on');$('pr').classList.remove('on')};
 function finish(win){
@@ -824,7 +844,7 @@ const sg=$('scare').getContext('2d'),ng=$('snow').getContext('2d');let snowT=0;
 const VOL=.36; // 光柱亮度
 function draw(time,dt){
   const run=S.mode==='run',sh=(calm?.25:1)*S.shake*S.shake,vk=Math.min(1.12,S.speed/55),mo=calm?.25:1,nz=(f,q)=>(Math.sin(time*f+q)+Math.sin(time*f*1.73+q*2)+Math.sin(time*f*2.91+q*3))/3;
-  const stuck=S.mode==='stuck'||(S.mode==='scare'&&S.cause==='bush'),tk=stuck?clamp((S.modeT+(S.mode==='scare'?9:0)-1.95)/.35):0,turn=tk*tk*(3-2*tk)*1.12;
+  const stuck=S.mode==='stuck'||(S.mode==='scare'&&S.cause==='bush'),turn=S.mode==='scare'?headTurn(S.modeT):0;
   const o=road(S.s,S.n),cx=o.x,cz=o.z,hd=o.th+S.phi,ahead=road(S.s+S.speed*.5+4).th-o.th;S.look=lerp(S.look||0,clamp(ahead,-.5,.5)*.3+S.sway*.1,Math.min(1,dt*7));const slip=stuck?S.side*.1:0,look=hd+S.look-turn+slip;
   const h0=HY(cx,cz,.4),fx0=Math.sin(hd),fz0=-Math.cos(hd),sf=(HY(cx+fx0*3,cz+fz0*3,.4)-HY(cx-fx0*2,cz-fz0*2,.4))/5,sl=(HY(cx-fz0,cz+fx0,.4)-HY(cx+fz0,cz-fx0,.4))/2;
   const rum=vk*vk*.011*mo,hop=S.hop*mo,y=h0+1.2+hop*.8+nz(23,1)*rum,pt=PITCH();
@@ -853,7 +873,9 @@ function draw(time,dt){
   const bt=run?S.beat*clamp((75-S.gap)/60):0;dashL.intensity=(S.mode==='intro'&&S.modeT<1.2?.03:.11)+bt*.3;dashL2.intensity=.07+bt*.2;wsM.color.setScalar(.2+.5*sst(13,4,nd)+.35*lit*(cracks.length?.7:.25)+k2*.4);
   drawGauges(Math.max(0,(1-prog())*CFG.goal/1000).toFixed(1));
   // 側窗的臉
-  const fa=stuck?(S.mode==='scare'?1:clamp((S.modeT-2.25)/.65)):0;winF.visible=fa>0;if(fa>0){winF.position.set(lerp(-1.25,-.82,fa)+rnd(-.003,.003),lerp(-.22,-.015,fa),-.34);winF.rotation.set(0,1.13,.16);winF.material.color.setScalar(lerp(.02,.6,fa*fa));winF.scale.setScalar(lerp(1.3,1.85,fa))}
+  const sc=S.mode==='scare',jv=S.jv;back.visible=sc&&jv!=='beat';cabL.intensity=back.visible?(stuck?1.5:.9)*sst(.1,.9,Math.abs(turn)):0;
+  winF.visible=sc&&jv==='window'&&S.modeT>.12;if(winF.visible){const q=clamp((S.modeT-.45)/.55);winF.position.set(-.86+q*.05+rnd(-.003,.003),-.03+Math.sin(S.modeT*3)*.006,-.36);winF.rotation.set(0,1.13,.1+q*.22);winF.material.color.setScalar(.42+q*.2);winF.scale.setScalar(1.5+q*.3)}
+  frontF.visible=sc&&(jv==='look'||jv==='back')&&S.modeT>S.J-.45;if(frontF.visible){const q=clamp((S.modeT-S.J+.14)/.14);frontF.position.set(rnd(-.004,.004),.02,lerp(-.74,-.5,q*q));frontF.rotation.z=lerp(.28,.1,q);frontF.scale.setScalar(jv==='look'?.95:1.15);frontF.material.color.setScalar(.6+q*.2)}
   // 後視鏡畫面（每兩幀拍一次）
   if((S.fr=(S.fr||0)+1)%2===0||S.paused){const near=1-S.gap/100;rear.position.set(cx,h0+1.32,cz);const bk=road(Math.max(0,S.s-14)),ra=Math.atan2(cx-bk.x,-(cz-bk.z));rear.rotation.set(-.07+Math.atan((bk.y-h0)/14)+hop*.2,Math.PI-ra+S.phi*.4,S.sway*.05);
     tail.position.set(cx-Math.sin(hd)*3.2,h0+.8,cz+Math.cos(hd)*3.2);tail.intensity=S.mode==='title'?10:stuck?7:(run&&S.braking?60:26)*lerp(1,.22,clamp(1-S.gap/80));
@@ -871,12 +893,12 @@ function draw(time,dt){
   blit(blurM,rt2);
   renderer.autoClear=false;renderer.setRenderTarget(rt2);renderer.clearDepth();cam.layers.set(2);renderer.render(scene,cam);renderer.autoClear=true;tail.intensity=tl;
   const bu=bloomM.uniforms;bu.t.value=rt2.texture;bu.d.value.set(1.6/rb1.width,0);bu.th.value=.75;blit(bloomM,rb1);bu.t.value=rb1.texture;bu.d.value.set(0,1.6/rb1.height);bu.th.value=0;blit(bloomM,rb2);
-  const u=post.uniforms;u.time.value=time%100;u.gl.value=(calm?.4:1)*(S.glitch*.7+(S.mode==='scare'&&S.modeT>JUMP?.7:0)+(S.gap<20&&run?.1:0));u.fl.value=S.flash*.7;u.ab.value=.004+(run?(1-S.gap/100)*.008:0);u.red.value=run?S.beat*clamp((45-S.gap)/45)*.45:0;u.ex.value=1.45;u.gr.value=gr;blit(post,null);
+  const u=post.uniforms;u.time.value=time%100;u.gl.value=(calm?.4:1)*(S.glitch*.7+(S.mode==='scare'&&S.modeT>S.J?.7:0)+(S.gap<20&&run?.1:0));u.fl.value=S.flash*.7;u.ab.value=.004+(run?(1-S.gap/100)*.008:0);u.red.value=run?S.beat*clamp((45-S.gap)/45)*.45:0;u.ex.value=1.45;u.gr.value=gr;blit(post,null);
   {const v=S.mode==='title'||S.mode==='run'?'':'none',b=$('fxb');if(b.style.display!==v)b.style.display=v}
   $('black').style.opacity=S.mode==='intro'?clamp(1.9-S.modeT).toFixed(2):0;
   const t=Math.floor(S.t);$('clock').textContent=`REC 00:${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}:${String(Math.floor(S.t*30%30)).padStart(2,'0')}`;$('rec').firstChild.style.opacity=time%1<.6?1:.15;
-  if(S.mode==='scare'&&S.modeT>=JUMP){const c=$('scare'),w=c.width=W,h=c.height=H,u=S.modeT-JUMP;sg.fillStyle='#000';sg.fillRect(0,0,w,h);
-    if(u<CUT){const q=clamp(u/.07),jaw=clamp((u-.03)/.2),big=Math.min(h*1.15,w*1.75),fh0=big*.45,fh=lerp(fh0,big*(1.05+u*.42),q)+big*Math.exp(-Math.max(0,u-.07)*14)*Math.sin(Math.max(0,u-.07)*30)*.16,fw=fh*.8,j=(calm?.006:.03+u*.025)*w,m=490/700,gp=fh*.2*jaw*jaw*(3-2*jaw)*(1+(calm?0:Math.sin(u*46)*.07)),top=-fh*.5-gp*.35;
+  if(S.mode==='scare'&&S.modeT>=S.J){const c=$('scare'),w=c.width=W,h=c.height=H,u=S.modeT-S.J;sg.fillStyle='#000';sg.fillRect(0,0,w,h);
+    if(u<CUT){const q=clamp(u/.07),jaw=clamp((u-.03)/.2),big=Math.min(h*1.15,w*1.75),fh0=big*(S.jv==='beat'?.45:.86),fh=lerp(fh0,big*(1.05+u*.42),q)+big*Math.exp(-Math.max(0,u-.07)*14)*Math.sin(Math.max(0,u-.07)*30)*.16,fw=fh*.8,j=(calm?.006:.03+u*.025)*w,m=490/700,gp=fh*.2*jaw*jaw*(3-2*jaw)*(1+(calm?0:Math.sin(u*46)*.07)),top=-fh*.5-gp*.35;
       const r=sg.createRadialGradient(w/2,h/2,0,w/2,h/2,h*.6);r.addColorStop(0,'#4a0604');r.addColorStop(1,'#050000');sg.fillStyle=r;sg.fillRect(0,0,w,h);
       sg.save();sg.translate(w/2+rnd(-j,j),h*.5+rnd(-j,j));sg.rotate(.09+rnd(-.06,.06)*(calm?.2:1));
       // 從嘴巴中間切開，把中間那一條拉長＝下巴掉下來
@@ -898,7 +920,7 @@ function loop(now){
 addEventListener('resize',layout);
 if(document.fonts)document.fonts.ready.then(()=>{gaTxt=''});
 Object.assign(S,{s:HEAD,gap:88,speed:0});layout();resetWorld();$('pb').style.display='none';
-window.__ghostdrive={beam,ground,ribbons,strips,FX,setFX,setWx,fxShow,road,tier:v=>{tier=v;shadowSet()},HY,S,A,renderer,face:()=>faceC.toDataURL(),CFG,step,draw,begin,go,keys,curv,curves:()=>curves,calls:()=>calls,brake:v=>space=v,layout}; // 測試用
+window.__ghostdrive={jump:v=>jumpForce=v,beam,ground,ribbons,strips,FX,setFX,setWx,fxShow,road,tier:v=>{tier=v;shadowSet()},HY,S,A,renderer,face:()=>faceC.toDataURL(),CFG,step,draw,begin,go,keys,curv,curves:()=>curves,calls:()=>calls,brake:v=>space=v,layout}; // 測試用
 $('start').disabled=false;$('start').textContent='發動引擎';
 requestAnimationFrame(loop);
 }
